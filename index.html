@@ -315,7 +315,7 @@ body.ing #toast{top:138px}
     <button class="ib" data-p="credits"><div class="sq">📜</div><span>聲明</span></button>
   </div>
 </div>
-<div id="credit">遊戲製作：Eric Hu　版本 2.59.0</div>
+<div id="credit">遊戲製作：Eric Hu　版本 2.60.0</div>
 </div>
 <div id="game" class="hide">
   <div id="lbls"></div>
@@ -1529,7 +1529,7 @@ function updateTutorial(){GW.arrows.forEach(a=>a.parent&&a.parent.remove(a));GW.
 /* ======================= 員工與輸送帶 ======================= */
 const HELPER_COLORS=[0x5aa9b8,0x7a68c9,0xd46a6a,0x3fae50,0xff8a3d];
 function wageOf(lk){return Math.round(wageBase(lk)*evMod('wage')*((lk.role==='courier'||lk.role==='vehicle')?evMod('fuel'):1)*boostWageMul(lk))}
-function wageBase(lk){const S=lk.shop;const opened=GW.shops.filter(x=>x.built).length;return Math.round(lk.baseWage*1.2*(1+.7*Math.min(S.i,11)/11)*(1+.2*Math.min(S.i,20))*(1+.06*(Math.min(opened,12)-1)))}
+function wageBase(lk){const S=lk.shop;const opened=GW.shops.filter(x=>x.built).length;return Math.round(lk.baseWage*1.2*(1+.7*Math.min(S.i,11)/11)*(1+.12*Math.min(S.i,20))*(1+.03*(Math.min(opened,12)-1)))}
 function enableLink(S,lk,anim){lk.on=true;const role=lk.role;let h=null;if(!lk.pathF&&(lk.from.hub||lk.from.type==='src')&&!lk.to.hub&&role!=='cashier'&&role!=='belt'){const a=lk.from.type==='src'?lk.from.ring:lk.from.outR,b=lk.to.type==='counter'?lk.to.drop:lk.to.inR;lk.pathF=navRoute(a,S,b)}
   if(role==='cashier'){const o=makeStaff('cashier',S.def.awn);const C=S.counter;const back=C.pos.clone().sub(C.queue[0]).setY(0).normalize();o.position.copy(C.pos).addScaledVector(back,1.25);o.rotation.y=Math.atan2(-back.x,-back.z);
     h={o,pos:o.position,stack:[],incoming:0,cap:0,cd:{},cashier:true,link:lk,dir:o.rotation.y};lk.obj=h;GW.helpers.push(h)}
@@ -2858,7 +2858,8 @@ function payroll(dt){payT-=dt;if(payT>0)return;payT=10;
   if(GW.capped){GW.capped=false;GW.strike=false;toast('💪 金庫有空間了，店家恢復營運！')}
   const links=[];GW.shops.forEach(S=>S.links.forEach(l=>{if(l.on)links.push(l)}));if(!links.length){GW.strike=false;return}
   let robot=0;GW.shops.forEach(S=>{if(!S.built)return;const zs=GW.st.shops[S.i];const b=zs.bo||0;const rv=S.rev||0;if(b){robot+=Math.round(Math.max(0,rv-(zs.base||0))*boostShare(S,b))}else{S.revH=S.revH||[];S.revH.push(rv);if(S.revH.length>6)S.revH.shift()}S.rev=0});
-  const total=links.reduce((a,l)=>a+wageOf(l),0)/6+robot;const need=Math.ceil(total);if(robot&&GW.st.money>=need)flow(-robot,'robot');
+  // 2.60：薪水最多是最近 1 分鐘營業額的 40%（每 10 秒付 1/6），開越多店、越後面的店也不會薪水比賺的還多
+  const sales60=(GW.flowLog||[]).filter(e=>e.k==='sale'&&e.t>GW.time-60).reduce((a,e)=>a+e.a,0);const wRaw=links.reduce((a,l)=>a+wageOf(l),0)/6;const wCap=Math.max(30,sales60*.4/6);const total=Math.min(wRaw,wCap)+robot;const need=Math.ceil(total);if(robot&&GW.st.money>=need)flow(-robot,'robot');
   if(GW.st.money>=need){GW.st.money-=need;flow(-(need-robot),'wage');if(GW.strike){GW.strike=false;toast('💪 薪水付清，大家回來上班了！')}
     const [x,y,ok]=projector(GW.players[0].pos.clone().add(V(0,3.2,0)));const d=document.createElement('div');d.className='float';d.textContent=`-${need} 薪水`;d.style.webkitTextStroke='5px #b33';d.style.fontSize='16px';
     const r=$('#gCash').getBoundingClientRect();d.style.left=(r.left+r.width/2)+'px';d.style.top=(r.bottom+30)+'px';document.body.appendChild(d);d.animate([{opacity:0,transform:'translate(-50%,-50%) scale(.6)'},{opacity:1,offset:.2},{opacity:0,transform:'translate(-50%,0%) scale(1)'}],{duration:1400}).onfinish=()=>d.remove()}
@@ -2894,7 +2895,7 @@ function billRates(){const r={rent:0,power:0,gas:0,water:0};const opened=GW.shop
 let billT=60;
 function billing(dt){billT-=dt;if(billT>0)return;billT=60;const r=billRates();const sales=(GW.flowLog||[]).filter(e=>e.k==='sale'&&e.t>GW.time-60).reduce((a,e)=>a+e.a,0);const tax=Math.round(sales*.12);
   // 固定帳單（租金＋水電瓦斯）最多是這一分鐘營業額的 35%（最少 200），開越多店不會越虧
-  {const fix=r.rent+r.power+r.gas+r.water;const capF=Math.max(200,Math.round(sales*.35));if(fix>capF){const k=capF/fix;for(const q of ['rent','power','gas','water'])r[q]=Math.round(r[q]*k)}}
+  {const fix=r.rent+r.power+r.gas+r.water;const capF=Math.max(200,Math.round(sales*.2));if(fix>capF){const k=capF/fix;for(const q of ['rent','power','gas','water'])r[q]=Math.round(r[q]*k)}}
   const st=GW.st;st.debt=Math.min(st.debt||0,10000);const tax0=Math.round(tax*evMod('tax')*(r.startup?.5:1));let half=1;let debtPay=st.debt||0;let full=r.rent+r.power+r.gas+r.water+tax0;
   if(st.money<full+debtPay){half=.5;for(const k of ['rent','power','gas','water'])r[k]=Math.round(r[k]*half);debtPay=Math.ceil((st.debt||0)/2)}const taxP=Math.round(tax0*half);let total=r.rent+r.power+r.gas+r.water+taxP+debtPay;const pay=Math.min(total,Math.max(0,Math.floor(st.money)));st.money-=pay;st.debt=Math.min(10000,(st.debt||0)-debtPay+(total-pay));flow(-pay,'bill');
   const el=document.createElement('div');el.className='bill-card';el.innerHTML=`<div class="bt">🧾 本期帳單</div><div>🏠 土地租金 <b>${r.rent}</b></div><div>⚡ 電費 <b>${r.power}</b></div><div>🔥 瓦斯費 <b>${r.gas}</b></div><div>💧 水費 <b>${r.water}</b></div><div>🧾 營業稅 12% <b>${taxP}</b></div>${debtPay?`<div>📌 補繳欠款${half<1?'（分 2 期）':''} <b>${debtPay}</b></div>`:''}${r.startup?'<div class="gov">🏛️ 政府鼓勵創業優惠：帳單減半</div>':''}${half<1?'<div class="debt">💸 餘額不足：本期減半、欠款分 2 期</div>':''}${st.debt>0?`<div class="debt">⚠️ 尚欠 ${st.debt}，分期補繳</div>`:''}<div class="tot">合計 -💵${pay}</div>`;
