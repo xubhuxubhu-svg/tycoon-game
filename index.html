@@ -315,7 +315,7 @@ body.ing #toast{top:138px}
     <button class="ib" data-p="credits"><div class="sq">📜</div><span>聲明</span></button>
   </div>
 </div>
-<div id="credit">遊戲製作：Eric Hu　版本 2.58.0</div>
+<div id="credit">遊戲製作：Eric Hu　版本 2.59.0</div>
 </div>
 <div id="game" class="hide">
   <div id="lbls"></div>
@@ -2890,11 +2890,13 @@ function billRates(){const r={rent:0,power:0,gas:0,water:0};const opened=GW.shop
     S.def.mach.forEach(md=>{r.power+=3;if(HEAT.includes(md.look)||md.look.heat)r.gas+=4;if(WET.includes(md.look)||md.look.wet)r.water+=2});
     S.links.forEach(l=>{if(l.on&&l.role==='belt')r.power+=2})});
   if(GW.hub.mill.on)r.power+=2;
-  const infl=1.5*(1+.1*Math.max(0,Math.min(opened.length,14)-1));const su=opened.length<4?.5:1;r.rent*=evMod('rent');const bm=fpBill();for(const k in r)r[k]*=bm;for(const k of ['power','gas','water'])r[k]*=evMod('util');for(const k in r)r[k]=Math.round(r[k]*infl*su);r.startup=su<1;return r}
+  const infl=1.2*(1+.03*Math.max(0,Math.min(opened.length,14)-1));const su=opened.length<4?.5:1;r.rent*=evMod('rent');const bm=fpBill();for(const k in r)r[k]*=bm;for(const k of ['power','gas','water'])r[k]*=evMod('util');for(const k in r)r[k]=Math.round(r[k]*infl*su);r.startup=su<1;return r}
 let billT=60;
 function billing(dt){billT-=dt;if(billT>0)return;billT=60;const r=billRates();const sales=(GW.flowLog||[]).filter(e=>e.k==='sale'&&e.t>GW.time-60).reduce((a,e)=>a+e.a,0);const tax=Math.round(sales*.12);
-  const st=GW.st;const tax0=Math.round(tax*evMod('tax')*(r.startup?.5:1));let half=1;let debtPay=st.debt||0;let full=r.rent+r.power+r.gas+r.water+tax0;
-  if(st.money<full+debtPay){half=.5;for(const k of ['rent','power','gas','water'])r[k]=Math.round(r[k]*half);debtPay=Math.ceil((st.debt||0)/2)}const taxP=Math.round(tax0*half);let total=r.rent+r.power+r.gas+r.water+taxP+debtPay;const pay=Math.min(total,Math.max(0,Math.floor(st.money)));st.money-=pay;st.debt=(st.debt||0)-debtPay+(total-pay);flow(-pay,'bill');
+  // 固定帳單（租金＋水電瓦斯）最多是這一分鐘營業額的 35%（最少 200），開越多店不會越虧
+  {const fix=r.rent+r.power+r.gas+r.water;const capF=Math.max(200,Math.round(sales*.35));if(fix>capF){const k=capF/fix;for(const q of ['rent','power','gas','water'])r[q]=Math.round(r[q]*k)}}
+  const st=GW.st;st.debt=Math.min(st.debt||0,10000);const tax0=Math.round(tax*evMod('tax')*(r.startup?.5:1));let half=1;let debtPay=st.debt||0;let full=r.rent+r.power+r.gas+r.water+tax0;
+  if(st.money<full+debtPay){half=.5;for(const k of ['rent','power','gas','water'])r[k]=Math.round(r[k]*half);debtPay=Math.ceil((st.debt||0)/2)}const taxP=Math.round(tax0*half);let total=r.rent+r.power+r.gas+r.water+taxP+debtPay;const pay=Math.min(total,Math.max(0,Math.floor(st.money)));st.money-=pay;st.debt=Math.min(10000,(st.debt||0)-debtPay+(total-pay));flow(-pay,'bill');
   const el=document.createElement('div');el.className='bill-card';el.innerHTML=`<div class="bt">🧾 本期帳單</div><div>🏠 土地租金 <b>${r.rent}</b></div><div>⚡ 電費 <b>${r.power}</b></div><div>🔥 瓦斯費 <b>${r.gas}</b></div><div>💧 水費 <b>${r.water}</b></div><div>🧾 營業稅 12% <b>${taxP}</b></div>${debtPay?`<div>📌 補繳欠款${half<1?'（分 2 期）':''} <b>${debtPay}</b></div>`:''}${r.startup?'<div class="gov">🏛️ 政府鼓勵創業優惠：帳單減半</div>':''}${half<1?'<div class="debt">💸 餘額不足：本期減半、欠款分 2 期</div>':''}${st.debt>0?`<div class="debt">⚠️ 尚欠 ${st.debt}，分期補繳</div>`:''}<div class="tot">合計 -💵${pay}</div>`;
   document.body.appendChild(el);SFX.register();el.animate([{transform:'translateX(120%) rotate(8deg)'},{transform:'translateX(0) rotate(-2deg)',offset:.7},{transform:'translateX(0) rotate(0)'}],{duration:500,easing:'ease-out'});
   setTimeout(()=>el.animate([{opacity:1},{opacity:0,transform:'translateX(60%)'}],{duration:400}).onfinish=()=>el.remove(),8500)}
