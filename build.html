@@ -871,8 +871,8 @@ const mMiss=m=>{const r={};for(const [k,v] of Object.entries(m)){const d=v-(S.ma
 const mTxt=(m,showHave)=>Object.entries(m).map(([k,v])=>{const h=S.mat[k]||0;return `<span style="white-space:nowrap;${showHave&&h<v?'color:#c8302a;font-weight:bold':''}">${MATD[k].em}${MATD[k].n} ${Math.ceil(v-1e-6)}${showHave?`<span style="color:#7a6a4a;font-size:12px;font-weight:normal">（有 ${Math.floor(h)}）</span>`:''}</span>`}).join('　');
 function mTake(m){for(const [k,v] of Object.entries(m))S.mat[k]=(S.mat[k]||0)-v;dirty();matHud()}
 function mGive(m,f=1){for(const [k,v] of Object.entries(m))S.mat[k]=(S.mat[k]||0)+Math.floor(v*f);dirty();matHud()}
-// 2.63：加工廠用材料時，蓋房子要用的基本材料一定留 200 個（保留量），不會被工廠用光，加蓋改造才不會一直缺料
-function matRes(k){return MK.includes(k)?(S.matRes??200):0}
+// 2.63：加工廠用材料時，蓋房子要用的基本材料一定留 5000 個（保留量），不會被工廠用光，加蓋改造才不會一直缺料
+function matRes(k){return MK.includes(k)?(S.matRes??5000):0}
 // 要用材料：夠就扣掉；不夠就跳出明細表，可以一鍵買齊再開工
 function useMats(m,label,retry){if(S.mode==='free')return true;if(mHave(m)){mTake(m);return true}const miss=mMiss(m);const c=mCost(miss);SFX.err();
   openPanel(`<h2>📋 材料不夠：${label||''}</h2><div style="font-size:14px;color:#7a6a4a">需要的材料（紅色＝不夠）</div><div style="line-height:2;margin:6px 0">${mTxt(m,true)}</div><div class="prow"><div class="em">🛒</div><div class="tx"><b>還缺：</b>${mTxt(miss)}<small>到建材行一次買齊要 ${money(c)}</small></div></div>

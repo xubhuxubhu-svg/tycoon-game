@@ -315,7 +315,7 @@ body.ing #toast{top:138px}
     <button class="ib" data-p="credits"><div class="sq">📜</div><span>聲明</span></button>
   </div>
 </div>
-<div id="credit">遊戲製作：Eric Hu　版本 2.64.0</div>
+<div id="credit">遊戲製作：Eric Hu　版本 2.65.0</div>
 </div>
 <div id="game" class="hide">
   <div id="lbls"></div>
@@ -3015,7 +3015,7 @@ function boostClean(){if(!GW||!GW.helpers)return;const inCv=new Set();(GW.convoy
 // 2.61：一台機器要 2 種以上原料時，加派的運輸機器人／貨車每趟會先看哪一種原料比較缺，去拿缺的那一種，不會全部拿同一種卡住
 function pickNeed(h){if(h.cashier||h.robot||h.conv||h.wd)return;const home=h.home||(h.home=h.link);const to=home.to;if(!to||to.type!=='mach')return;const S=home.shop;if(!S)return;
   const sib=S.links.filter(l=>l.on&&l.to===to&&l.role!=='belt'&&l.role!=='cashier'&&!!l.from&&(l.from.type==='src'||(l.from.out&&l.from.out.items)));if(sib.length<2)return;
-  {const zs=GW.st.shops[S.i];const want=zs&&zs.hp&&zs.hp[home.k+'_'+(h.extra||0)];if(want!=null){const l=sib.find(x=>x.k===want);if(l){h.link=l;return}}}
+  {const zs=GW.st.shops[S.i];const want=zs&&zs.hp&&zs.hp[home.k+'_'+(h.extra||0)];if(want==null){h.link=home;return}if(want!=='a'){const l=sib.find(x=>x.k===want);h.link=l||home;return}}
   // 同一台機器的每一種原料，先看有幾台運輸已經在負責；第 2 台一定先去拿別種（數量平均分配），再看哪一種比較缺
   const cnt=t=>GW.helpers.reduce((a,x)=>a+((x!==h&&!x.wd&&!x.cashier&&!x.robot&&x.link&&x.link.to===to&&x.link.item===t)?1:0),0);
   const fly=t=>GW.helpers.reduce((a,x)=>a+((x!==h&&x.link&&x.link.to===to&&x.link.item===t)?(x.stack?x.stack.length:0):0),0);
@@ -3069,11 +3069,12 @@ function lkRows(S,lks){if(!lks.length)return '<div class="note">這個工序還�
 // 2.64：每一位運輸（原本的和加派的）都可以自己指定要拿哪一種原料；沒指定就照 AI 自動判斷
 function hpSib(S,lk){if(!lk.to||lk.to.type!=='mach')return [];const L=S.links.filter(l=>l.on&&l.to===lk.to&&l.role!=='belt'&&l.role!=='cashier');return L.length>=2?L:[]}
 function hpRows(S,lk,n){const sib=hpSib(S,lk);if(!sib.length||lk.role==='belt')return '';const zs=GW.st.shops[S.i];const hp=zs.hp||{};let h='<div style="margin:-2px 0 8px 8px;padding:6px 8px;background:#f3f7ff;border-radius:10px;font-size:13px">';
-  for(let e=0;e<=n;e++){const sl=lk.k+'_'+e;const cur=hp[sl];h+=`<div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin:3px 0"><span style="min-width:76px">${e===0?(lk.role==='vehicle'?'🚚 車輛':'👷 人力'):'🤖 機器 '+e}：拿</span><button class="lkB" style="width:auto;padding:2px 8px;font-size:12px;${cur==null?'background:#ffd02e;color:#5a3a00':''}" data-hp="${S.i}|${sl}|a">🤖 自動</button>${sib.map(l=>`<button class="lkB" style="width:auto;padding:2px 8px;font-size:12px;${cur===l.k?'background:#3ab06a;color:#fff':''}" data-hp="${S.i}|${sl}|${l.k}">${ITEMS[l.item].em} ${ITEMS[l.item].n}</button>`).join('')}</div>`}
+  for(let e=0;e<=n;e++){const sl=lk.k+'_'+e;const cur=hp[sl];h+=`<div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin:3px 0"><span style="min-width:76px">${e===0?(lk.role==='vehicle'?'🚚 車輛':'👷 人力'):'🤖 機器 '+e}：拿</span><button class="lkB" style="width:auto;padding:2px 8px;font-size:12px;${cur==null?'background:#ffd02e;color:#5a3a00':''}" data-hp="${S.i}|${sl}|n">📦 原本（${ITEMS[lk.item].em}${ITEMS[lk.item].n}）</button><button class="lkB" style="width:auto;padding:2px 8px;font-size:12px;${cur==='a'?'background:#ffd02e;color:#5a3a00':''}" data-hp="${S.i}|${sl}|a">🤖 AI 自動</button>${sib.map(l=>`<button class="lkB" style="width:auto;padding:2px 8px;font-size:12px;${cur===l.k?'background:#3ab06a;color:#fff':''}" data-hp="${S.i}|${sl}|${l.k}">${ITEMS[l.item].em} ${ITEMS[l.item].n}</button>`).join('')}</div>`}
   return h+'</div>'}
-function lkBind(S,again){pb.querySelectorAll('[data-hp]').forEach(b=>b.onclick=()=>{const [i,sl,v]=b.dataset.hp.split('|');const zs=GW.st.shops[+i];zs.hp=zs.hp||{};if(v==='a')delete zs.hp[sl];else zs.hp[sl]=+v;SFX.click();
-    for(const h of GW.helpers){const home=h.home||h.link;if(!home||home.shop!==S)continue;if(home.k+'_'+(h.extra||0)!==sl)continue;h.home=home;if(h.state==='toFrom'&&!h.stack.length)pickNeed(h)}
-    toast(v==='a'?'🤖 改回自動判斷':`✅ 指定好了：這一位只拿 ${ITEMS[S.links.find(l=>l.k===+v).item].em}${ITEMS[S.links.find(l=>l.k===+v).item].n}`,1800);save(true);again()});pb.querySelectorAll('[data-lkp],[data-lkm]').forEach(b=>b.onclick=()=>{const k=+(b.dataset.lkp??b.dataset.lkm);const lk=S.links.find(l=>l.k===k);if(!lk)return;const n=lbGet(S,lk)+(b.dataset.lkp!=null?1:-1);if(n<0||n>2)return;linkBoostSet(S.i,k,n);SFX.click();if(n>0&&b.dataset.lkp!=null)toast(`🤖 ${lk.name}：加派一組機器人（運輸量 ×${n+1}）`);save(true);again()})}
+function lkBind(S,again){pb.querySelectorAll('[data-hp]').forEach(b=>b.onclick=()=>{const [i,sl,v]=b.dataset.hp.split('|');const zs=GW.st.shops[+i];zs.hp=zs.hp||{};if(v==='n')delete zs.hp[sl];else if(v==='a')zs.hp[sl]='a';else zs.hp[sl]=+v;SFX.click();
+    // 改了設定：手上拿的東西丟掉，重新去拿設定好的原料
+    for(const h of GW.helpers){const home=h.home||h.link;if(!home||home.shop!==S)continue;if(home.k+'_'+(h.extra||0)!==sl)continue;h.home=home;if(h.stack&&h.stack.length){for(const m of h.stack)m.parent&&m.parent.remove(m);h.stack.length=0;try{puff(h.pos.clone().add(V(0,.6,0)),6,.25)}catch(e){}}h.state='toFrom';h.wait=0;pickNeed(h)}
+    toast(v==='n'?`📦 改回原本：只拿 ${ITEMS[S.links.find(l=>l.k===+sl.split('_')[0]).item].n}`:v==='a'?'🤖 改成 AI 自動判斷（哪種缺就拿哪種）':`✅ 指定好了：這一位只拿 ${ITEMS[S.links.find(l=>l.k===+v).item].em}${ITEMS[S.links.find(l=>l.k===+v).item].n}`,1800);save(true);again()});pb.querySelectorAll('[data-lkp],[data-lkm]').forEach(b=>b.onclick=()=>{const k=+(b.dataset.lkp??b.dataset.lkm);const lk=S.links.find(l=>l.k===k);if(!lk)return;const n=lbGet(S,lk)+(b.dataset.lkp!=null?1:-1);if(n<0||n>2)return;linkBoostSet(S.i,k,n);SFX.click();if(n>0&&b.dataset.lkp!=null)toast(`🤖 ${lk.name}：加派一組機器人（運輸量 ×${n+1}）`);save(true);again()})}
 function linkBoostSet(i,k,n,from){const S=GW.shops[i];if(!S)return;const zs=GW.st.shops[i];const lks=S.links.filter(l=>l.on&&adjustable(l));zs.lb=zs.lb||{};lks.forEach(l=>{if(zs.lb[l.k]==null)zs.lb[l.k]=zs.bo||0});zs.lb[k]=n;
   const nb=Math.max(0,...lks.map(l=>zs.lb[l.k]||0));if(!(zs.bo)&&nb>0){const h=S.revH||[];zs.base=h.length?Math.round(h.reduce((a,b)=>a+b,0)/h.length):0}zs.bo=nb;spawnBoost(S,true);S.sign();
   if(GW.net==='guest'&&!from)netToHost({t:'cmd',c:'lboost',i,k,n});if(from)toast(`🤖 ${peerName(from)} 調整了 ${S.def.em} ${S.def.name} 的運輸`)}
