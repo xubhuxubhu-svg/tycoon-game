@@ -315,7 +315,7 @@ body.ing #toast{top:138px}
     <button class="ib" data-p="credits"><div class="sq">📜</div><span>聲明</span></button>
   </div>
 </div>
-<div id="credit">遊戲製作：Eric Hu　版本 2.61.0</div>
+<div id="credit">遊戲製作：Eric Hu　版本 2.62.0</div>
 </div>
 <div id="game" class="hide">
   <div id="lbls"></div>
@@ -2662,7 +2662,7 @@ function updatePlayer(p,dt){if(p.kick&&kickFly(p,dt))return;const [ix,iy]=p.remo
 
 /* ======================= 自動化：員工、送貨車、輸送帶 ======================= */
 function walkTo(h,t,dt,sp=4.2){const d=V(t.x-h.pos.x,0,t.z-h.pos.z),dist=d.length();if(dist<.12)return [true,0];d.normalize();const s=Math.min(dist,sp*dt);h.pos.addScaledVector(d,s);h.dir=Math.atan2(d.x,d.z);return [false,s/dt]}
-function updateHelper(h,dt,vis){if(h.conv)return;const lk=h.link;let speed=0;if(h.delay>0){h.delay-=dt;h.o.visible=false;return}h.o.visible=true;
+function updateHelper(h,dt,vis){if(h.conv)return;const lk=h.link;let speed=0;if(h.delay>0){h.delay-=dt;h.o.visible=false;return}h.o.visible=true;if(!h.pk&&h.state==='toFrom'&&!h.stack.length){h.pk=1;pickNeed(h)}
   if(h.grow<1){h.grow=Math.min(1,h.grow+dt*2.5);h.o.scale.setScalar(Math.max(.01,easeBack(h.grow)))}
   if(h.zz){h.zz.visible=!!GW.strike;if(GW.strike)h.zz.position.y=2.6+Math.sin(GW.time*3)*.15}
   if(h.cashier){if(vis){const u=h.o.userData;u.body.position.y=Math.abs(Math.sin(GW.time*2))*.04;u.arms[1].rotation.z=GW.strike?-.18:-.6+Math.sin(GW.time*4)*.5}return}
@@ -3013,11 +3013,18 @@ function fvKill(h){if(h.o.visible)puff(h.pos.clone().add(V(0,.4,0)),8,.3);GW.sce
 function boostClean(){if(!GW||!GW.helpers)return;const inCv=new Set();(GW.convoys||[]).forEach(c=>c.hs.forEach(h=>inCv.add(h)));
   GW.helpers.slice().forEach(h=>{if(!h.extra||!h.link)return;const lk=h.link;if(h.conv&&!inCv.has(h)){fvKill(h);return}if(!h.conv&&(!lk.on||h.extra>(lk.extraN||0))){fvKill(h)}})}
 // 2.61：一台機器要 2 種以上原料時，加派的運輸機器人／貨車每趟會先看哪一種原料比較缺，去拿缺的那一種，不會全部拿同一種卡住
-function pickNeed(h){if(!h.extra||h.cashier||h.robot||h.conv)return;const home=h.home||(h.home=h.link);const to=home.to;if(!to||to.type!=='mach')return;const S=home.shop;if(!S)return;
+function pickNeed(h){if(h.cashier||h.robot||h.conv||h.wd)return;const home=h.home||(h.home=h.link);const to=home.to;if(!to||to.type!=='mach')return;const S=home.shop;if(!S)return;
   const sib=S.links.filter(l=>l.on&&l.to===to&&l.role!=='belt'&&l.role!=='cashier'&&!!l.from&&(l.from.type==='src'||(l.from.out&&l.from.out.items)));if(sib.length<2)return;
-  const fly=t=>GW.helpers.reduce((a,x)=>a+((x.link&&x.link.to===to&&x.link.item===t&&x!==h)?(x.stack?x.stack.length:0)+(x.state==='toFrom'||x.state==='load'?(x.cap||4)*.5:0):0),0);
-  let best=h.link,bs=-1e9;for(const l of sib){const avail=l.from.type==='src'||l.from.out.items.length>0;const sc=acceptCount(to,l.item)-fly(l.item)+(avail?0:-50)+(l===h.link?.5:0);if(sc>bs){bs=sc;best=l}}
-  if(best!==h.link){h.link=best}}
+  // 同一台機器的每一種原料，先看有幾台運輸已經在負責；第 2 台一定先去拿別種（數量平均分配），再看哪一種比較缺
+  const cnt=t=>GW.helpers.reduce((a,x)=>a+((x!==h&&!x.wd&&!x.cashier&&!x.robot&&x.link&&x.link.to===to&&x.link.item===t)?1:0),0);
+  const fly=t=>GW.helpers.reduce((a,x)=>a+((x!==h&&x.link&&x.link.to===to&&x.link.item===t)?(x.stack?x.stack.length:0):0),0);
+  let best=h.link,bs=-1e9;for(const l of sib){const avail=l.from.type==='src'||l.from.out.items.length>0;const sc=-cnt(l.item)*1000+acceptCount(to,l.item)-fly(l.item)+(avail?0:-50)+(l===h.link?.5:0);if(sc>bs){bs=sc;best=l}}
+  if(best!==h.link)h.link=best}
+// 開越多店，運輸一次能載的量、機器能放的原料也跟著變多（最多 2.2 倍）
+function capGrow(){if(!GW||!GW.shops)return;const n=GW.shops.filter(S=>S.built).length;const f=1+.06*Math.min(n,20);
+  for(const h of GW.helpers){if(h.cashier||h.robot)continue;if(h.cap0==null)h.cap0=h.cap;if(h.cap0>0)h.cap=Math.round(h.cap0*f)}
+  for(const S of GW.shops){if(!S.built||!S.mach)continue;for(const m of S.mach){if(m.cap0==null)m.cap0=m.cap;m.cap=Math.round(m.cap0*f)}}}
+setInterval(()=>{try{capGrow()}catch(e){}},3000);
 function spawnBoost(S,anim){const add=[],rem=[];S.links.forEach(lk=>{if(lk.on&&lk.role==='belt'){beltBoost(lk,lbGet(S,lk));return}if(!lk.on||!boostable(lk))return;lk.extraN=lk.extraN||0;const b=lbGet(S,lk);
   while(lk.extraN<b){lk.extraN++;const n0=GW.helpers.length;BOOSTING=true;try{enableLink(S,lk,!anim)}finally{BOOSTING=false}for(let k=n0;k<GW.helpers.length;k++){GW.helpers[k].extra=lk.extraN;GW.helpers[k].delay=anim?0:lk.extraN*1.5;add.push(GW.helpers[k])}}
   while(lk.extraN>b){const n=lk.extraN;const h=GW.helpers.find(x=>(x.home||x.link)===lk&&x.extra===n&&!x.wd);if(h){const cv=(GW.convoys||[]).find(c=>c.hs.includes(h));
