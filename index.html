@@ -315,7 +315,7 @@ body.ing #toast{top:138px}
     <button class="ib" data-p="credits"><div class="sq">📜</div><span>聲明</span></button>
   </div>
 </div>
-<div id="credit">遊戲製作：Eric Hu　版本 2.65.0</div>
+<div id="credit">遊戲製作：Eric Hu　版本 2.66.0</div>
 </div>
 <div id="game" class="hide">
   <div id="lbls"></div>
@@ -2668,8 +2668,8 @@ function updateHelper(h,dt,vis){if(h.conv)return;const lk=h.link;let speed=0;if(
   if(h.cashier){if(vis){const u=h.o.userData;u.body.position.y=Math.abs(Math.sin(GW.time*2))*.04;u.arms[1].rotation.z=GW.strike?-.18:-.6+Math.sin(GW.time*4)*.5}return}
   if(h.robot){if(vis){const u=h.o.userData;u.body.position.y=Math.abs(Math.sin(GW.time*3))*.06;u.arms.forEach((a,i)=>a.rotation.x=GW.strike?0:Math.sin(GW.time*6+i*3)*.8);u.body.rotation.y=Math.sin(GW.time)*.4}return}
   if(GW.strike){if(vis&&!h.ride)walkAnim(h,0,dt,h.stack.length>0);return}
-  const fromP=lk.from.type==='src'?lk.from.ring:lk.from.outR,toP=lk.to.type==='mach'?lk.to.inR:lk.to.drop;const sp=h.sp||4.2;h.truck=h.ride;
-  if(h.state==='toFrom'){const [ar,s]=lk.pathF?followPath(h,lk.pathB||(lk.pathB=[...lk.pathF].reverse()),dt,sp):walkTo(h,fromP,dt,sp);speed=s;if(ar)h.state='load'}
+  const fromP=lk.from===GW.hub.mill?millSpot(h):lk.from.type==='src'?lk.from.ring:lk.from.outR,toP=lk.to.type==='mach'?lk.to.inR:lk.to.drop;const sp=h.sp||4.2;h.truck=h.ride;
+  if(h.state==='toFrom'){const [ar,s]=lk.pathF?followPath(h,lk.from===GW.hub.mill?millPathB(h,lk):(lk.pathB||(lk.pathB=[...lk.pathF].reverse())),dt,sp):walkTo(h,fromP,dt,sp);speed=s;if(ar)h.state='load'}
   else if(h.state==='load'){if(cdReady(h,'ld',dt)){h.cd.ld=lk.to.hub?.03:h.truck?.08:.13;if(lk.from.type==='src')pickSource(h,lk.from);else takeFrom(h,lk.from.out)}
     if(lk.from.type==='mach'&&!lk.from.out.items.length)h.wait=(h.wait||0)+dt;else h.wait=0;if(h.stack.length>=h.cap||(lk.from.type==='mach'&&!lk.from.out.items.length&&h.stack.length>0&&h.incoming===0&&(!h.ride||h.wait>3||h.stack.length>=h.cap*.5))){h.state='toTo';h.wait=0}}
   else if(h.state==='toTo'){const [ar,s]=lk.pathF?followPath(h,lk.pathF,dt,sp):walkTo(h,toP,dt,sp);speed=s;if(ar)h.state='unload'}
@@ -2717,7 +2717,7 @@ function animMachine(m,dt,vis){const a=m.mesh.a,t=GW.time,w=m.work>0;if(!vis)ret
   m.mesh.g.scale.y=w&&!(m.grow<1)?1+Math.sin(t*20)*.025:m.mesh.g.scale.y}
 function updateMachines(dt){const sp=buffOn('speed')?2:1;
   for(const m of machines()){m.t-=dt*sp;if(m.hub&&!GW.strike&&GW.helpers.some(h=>h.link&&h.link.to===m))m.q.wheat=m.cap;for(let rep=0;rep<6;rep++){const ready=m.in.every(t=>m.q[t]>0);
-    if(!(ready&&m.t<=0&&m.out.free>0))break;{m.in.forEach(t=>m.q[t]--);m.t+=m.hub?.15:1.15;if(m.t<-.5)m.t=-.5;m.work=.8;const it=makeItem(m.outType);GW.scene.add(it);sendToPile(it,m.pos.clone().setY(1.9),m.out,.35,.9);const vis=nearAny(m.pos,26);if(vis&&nearAny(m.pos,12))SFX.machine();if(vis&&rep===0)sparkle(m.pos.clone().setY(1.9),4,0xfff3a0)}}if(m.t<0&&m.out.free<=0)m.t=0;
+    if(!(ready&&m.t<=0&&m.out.free>0))break;{m.in.forEach(t=>m.q[t]--);m.t+=m.hub?.05:1.15;if(m.t<-.5)m.t=-.5;m.work=.8;const it=makeItem(m.outType);GW.scene.add(it);sendToPile(it,m.pos.clone().setY(1.9),m.out,.35,.9);const vis=nearAny(m.pos,26);if(vis&&nearAny(m.pos,12))SFX.machine();if(vis&&rep===0)sparkle(m.pos.clone().setY(1.9),4,0xfff3a0)}}if(m.t<0&&m.out.free<=0)m.t=0;
     m.work-=dt;if(m.grow!==undefined&&m.grow<1){m.grow=Math.min(1,m.grow+dt*2);m.mesh.g.scale.set(1,Math.max(.01,easeBack(m.grow)),1)}animMachine(m,dt,nearAny(m.pos,30))}}
 
 /* ======================= 導路提示 ======================= */
@@ -3022,7 +3022,7 @@ function pickNeed(h){if(h.cashier||h.robot||h.conv||h.wd)return;const home=h.hom
   let best=h.link,bs=-1e9;for(const l of sib){const avail=l.from.type==='src'||l.from.out.items.length>0;const sc=-cnt(l.item)*1000+acceptCount(to,l.item)-fly(l.item)+(avail?0:-50)+(l===h.link?.5:0);if(sc>bs){bs=sc;best=l}}
   if(best!==h.link)h.link=best}
 // 開越多店，運輸一次能載的量、機器能放的原料也跟著變多（最多 2.2 倍）
-function capGrow(){if(!GW||!GW.shops)return;const n=GW.shops.filter(S=>S.built).length;const f=1+.06*Math.min(n,20);
+function capGrow(){if(!GW||!GW.shops)return;const n=GW.shops.filter(S=>S.built).length;const f=(1+.06*Math.min(n,20))*(1+.02*Math.min(Math.max(0,(G.lv||1)-1),50));GW.capF=f;
   for(const h of GW.helpers){if(h.cashier||h.robot)continue;if(h.cap0==null)h.cap0=h.cap;if(h.cap0>0)h.cap=Math.round(h.cap0*f)}
   for(const S of GW.shops){if(!S.built||!S.mach)continue;for(const m of S.mach){if(m.cap0==null)m.cap0=m.cap;m.cap=Math.round(m.cap0*f)}}}
 setInterval(()=>{try{capGrow()}catch(e){}},3000);
@@ -3082,6 +3082,14 @@ function machPopup(Mo){const S=GW.shops.find(S=>S.links.some(l=>l.to===Mo||l.fro
   const on=lks;openPanel(`🚚 ${Mo.lname||''}：運輸人力`,`<div class="note">這台機器的搬運工作。每個工序固定 1 位人力，可以再加派 0～2 組機器人。<br>💡 機器人只抽「加派後多賺的營收」的一部分，貨太少時可以減少，省下費用。</div>${lkRows(S,on)}`,()=>lkBind(S,()=>machPopup(Mo)))}
 var MLAB=MLAB||[];
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-mlab]');if(t&&mode==='game'){const Mo=MLAB[+t.dataset.mlab];if(Mo){SFX.click();machPopup(Mo)}}});
+
+// 2.66：原料中心的磨坊（麵粉）增設 2 個拿麵粉的位置，運輸分散排隊；磨坊做麵粉變快、能放的麵粉變多
+const MILLOFF=[[0,0],[0,2.4],[0,-2.4]];let MILLRG=null;
+function millSpot(h){const m=GW.hub.mill;if(h.ms==null)h.ms=(GW.millN=(GW.millN||0)+1)%3;const o=MILLOFF[h.ms];return m.outR.clone().add(V(o[0],0,o[1]))}
+function millPathB(h,lk){if(!lk.pathB)lk.pathB=[...lk.pathF].reverse();if(h.mpbL!==lk||!h.mpb){h.mpbL=lk;h.mpb=lk.pathB.concat([millSpot(h)])}return h.mpb}
+function millRings(){const m=GW.hub&&GW.hub.mill;if(!m)return;if(!MILLRG){MILLRG=[];for(let i=1;i<3;i++){const r=new THREE.Mesh(new THREE.RingGeometry(.75,.95,28),new THREE.MeshBasicMaterial({color:0x5bd47a,transparent:true,opacity:.85}));r.rotation.x=-Math.PI/2;const p=m.outR.clone().add(V(MILLOFF[i][0],.03,MILLOFF[i][1]));r.position.copy(p);GW.scene.add(r);const t=sprite('🌾',.7);t.position.copy(p).setY(.7);GW.scene.add(t);MILLRG.push(r,t)}}
+  for(const r of MILLRG)r.visible=!!m.on;if(m.out&&m.out.cap<150)m.out.cap=150}
+setInterval(()=>{try{millRings()}catch(e){}},2000);
 
 /* ======================= 獎金小遊戲：右側提醒 → 點了才放大到畫面中間 ======================= */
 (()=>{const st=document.createElement('style');st.textContent=`
