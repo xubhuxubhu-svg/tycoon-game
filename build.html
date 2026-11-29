@@ -740,7 +740,7 @@ function subBuild(){if(INT)return;const s=$('#sub');let h='';const lv=LV();const
   else if(TOOL==='part')h=Object.entries(PART_CAT).map(([k,n])=>`<button class="c ${TS.pcat===k?'on':''}" data-pc="${k}" style="font-weight:bold">${n}</button>`).join('')+`<button class="c" data-prot="1" style="background:#ffe0a0">⟳ 轉向 ${TS.prot*90}°</button><button class="c" data-pm="1" style="background:${TS.pmode==='side'?'#c8e8ff':'#d8ffd0'}">${TS.pmode==='side'?'➡️ 點零件：接在旁邊':'⬆️ 點零件：往上疊'}</button><br style="flex-basis:100%">`+Object.keys(PART).filter(k=>PART[k].cat===TS.pcat).map(k=>chip(k,`${PART[k].em}${PART[k].n}`,TS.part===k)).join('')+(()=>{const m=matsOf(Object.assign({t:'part',k:TS.part},TS.pst));return `<br style="flex-basis:100%"><span class="c" style="background:${mHave(m)?'#e0ffd8':'#ffe0d8'}">需要：${mTxt(m,true)} ${mHave(m)?'✅':'❌ 不夠'}</span><button class="c" data-shop="1">🧱 建材行</button>`})();
   else if(TOOL==='lm')h=Object.entries(LM).sort((a,b)=>(a[1].lv||1)-(b[1].lv||1)).map(([k,d])=>chip(k,`${d.em}${d.n}${L(d)?' 🔒'+d.lv:''}`,TS.lm===k,L(d))).join('');
   else if(TOOL==='fun')h=Object.keys(DEC).filter(k=>DEC[k].cat==='fun').map(k=>chip(k,`${DEC[k].em}${DEC[k].n} ${money(DEC[k].p)}${L(DEC[k])?' 🔒'+DEC[k].lv:''}`,TS.fun===k,L(DEC[k]))).join('');
-  else if(TOOL==='terra')h=[['up','⬆️ 升高'],['down','⬇️ 降低／開挖'],['flat','➖ 整平'],['smooth','〰️ 平滑'],['grass','🌱 鋪回草地']].map(([k,n])=>chip(k,n,TS.terra===k)).join('')+[[3,'小'],[6,'中'],[12,'大'],[24,'特大']].map(([r,n])=>`<button class="c ${TS.rad===r?'on':''}" data-r="${r}">筆刷 ${n}</button>`).join('');
+  else if(TOOL==='terra')h=[['up','⬆️ 升高'],['down','⬇️ 降低／開挖'],['flat','➖ 整平'],['smooth','〰️ 平滑'],['grass','🌱 鋪回草地'],['clear','🪓 大範圍清除樹木花草']].map(([k,n])=>chip(k,n,TS.terra===k)).join('')+[[3,'小'],[6,'中'],[12,'大'],[24,'特大'],[48,'超大'],[90,'巨大']].map(([r,n])=>`<button class="c ${TS.rad===r?'on':''}" data-r="${r}">筆刷 ${n}</button>`).join('');
   else if(TOOL==='fac'&&TS.fac)h=`<span class="c on">${FAC[TS.fac].em} ${FAC[TS.fac].n}：點地面蓋（${money(FAC[TS.fac].p)}）</span><button class="c" data-x="1">✖ 取消</button>`;
   else if(TOOL==='tpl'&&TPLSEL)h=`<span class="c on">${TPLSEL.em} ${TPLSEL.n}：點地面放置</span><button class="c" data-x="1">✖ 取消</button>`;
   s.innerHTML=h;s.style.display=h?'flex':'none';
@@ -961,7 +961,7 @@ function obstBuild(){OBST=new Map();const put=(x,z,r,item)=>{const i0=Math.floor
   for(const o of S.objs){if(o.t==='house')put(o.x,o.z,Math.hypot(o.w,o.d)/2+.5,{o,k:'rect',w:o.w/2+.35,d:o.d/2+.35,r:o.r||0,x:o.x,z:o.z});
     else if(o.t==='tower')put(o.x,o.z,o.rad+1,{o,k:'circ',x:o.x,z:o.z,rr:o.rad+.4});
     else if(o.t==='wall'){const L=o.len,h=o.h||4.5,GW=o.gate&&L>5?Math.min(L-2,Math.max(4,h*.42)):0;if(GW){const sl=(L-GW)/2,c=Math.cos(o.r||0),sn=Math.sin(o.r||0);for(const sg of [-1,1]){const cx=sg*(GW/2+sl/2);const x=o.x+c*cx,z=o.z-sn*cx;put(x,z,sl/2+1,{o,k:'rect',w:sl/2+.3,d:(o.thick||1.2)/2+.3,r:o.r||0,x,z})}}else put(o.x,o.z,o.len/2+1,{o,k:'rect',w:o.len/2+.3,d:(o.thick||1.2)/2+.3,r:o.r||0,x:o.x,z:o.z})}
-    else if(o.t==='part'){const P=PART[o.k];if(!P||o.y>hAt(o.x,o.z)+1.5||P.cat==='floor'&&P.h<.5||o.k==='cdb')continue;put(o.x,o.z,Math.hypot(P.w,P.d)/2+.4,{o,k:'rect',w:P.w/2+.25,d:Math.max(P.d,.2)/2+.25,r:o.r||0,x:o.x,z:o.z})}
+    else if(o.t==='part'){const P=PART[o.k];if(!P||o.y>hAt(o.x,o.z)+1.5||P.cat==='floor'&&P.h<.5||P.tramp||o.k==='cdb')continue;put(o.x,o.z,Math.hypot(P.w,P.d)/2+.4,{o,k:'rect',w:P.w/2+.25,d:Math.max(P.d,.2)/2+.25,r:o.r||0,x:o.x,z:o.z})}
     else if(o.t==='lm')put(o.x,o.z,Math.hypot(o.w,o.d)/2+.5,{o,k:'rect',w:o.w/2+.3,d:o.d/2+.3,r:o.r||0,x:o.x,z:o.z});
     else if(o.t==='dec'){const r=({fountain:2.3,fount2:4.3,pool:3.4,gazebo:2.2,tent:1.4,bus:1.6,car:2.2,picnic:1.2,well:1.1,statue:.9,swing:1.6,slide:1.3,bridge:0,dock:0,boat:0})[o.k];const rr=(r==null?(DEC[o.k]&&DEC[o.k].rad!=null?DEC[o.k].rad:.5):r)*(o.s||1);if(rr>0)put(o.x,o.z,rr,{o,k:'circ',x:o.x,z:o.z,rr})}
     else if(o.t==='nat'){const D=NAT[o.k];if(['grass','daisy','rose','lav','tulip','tulipy','cosmos','mixf','reed','lotus','sunf','hydra'].includes(o.k))continue;const rr=(D.r>1?.55:.45)*(o.s||1)*(o.k==='bigrock'?2:o.k==='rock'||o.k==='bush'||o.k==='azalea'?1.4:1);put(o.x,o.z,rr,{o,k:'circ',x:o.x,z:o.z,rr})}}}
@@ -5062,12 +5062,12 @@ const WPR={wpOcto:OCTO_R+1,wpWave:25,wpLazy:21,wpKids:10,wpBucket:11,wpTube:12,w
 /* ======================= 2.70：效能檢查＋自動分攤（哪一項太花時間就自動少算幾次） ======================= */
 const PFX={t:{},c:{},mx:{},k:{},acc:{},n:{},fr:0,ms:0,last:performance.now(),fps:60,show:0,top:[],skipMsg:''};
 // 可以安全「隔幾幀才算一次」的項目（只有畫面主迴圈會呼叫）
-const PF_SAFE=new Set(['peopleTick','vehTick','animTick','lifeTick','carTick','petTick','facTick','fltTick','logiAll','logiTick','zoneAnim','gathTick','zoneWorkers','landTick','disTick','nodeTick','moreTick','gaTick','trainsTick','grdTick','weatherTick','buildTick','rentTick','titleTick','agTick','airTick','airFarTick','commTick','extTick','fyTick','gtTick','hdlTick','insTick','lampTick','needTick','partTick','repTick','sirenTick','thrTick','tlTick','truckTick','xfTick','ztTick','zvTick','carsTick','hopTick','pjTick','dmgFxTick','furFxTick','riseTick','actTick','peekTick','idleTick','goalTick','introTick']);
-const PF_NAMES='actTick agTick airFarTick airTick animTick bal2Tick balTick buildTick carsTick commTick ctxTick cullTick disTick dmgFxTick extTick fltTick furFxTick fyTick gaTick gfxTick goalTick grdTick gtTick guideArrowTick guideTick hdlTick hopTick idleTick indoorTick insTick introTick lampTick landTick lifeTick lightTick logiAll meTick miniTick moreTick needTick nodeTick partTick peekTick peopleTick petTick pjTick rail2Tick repTick riseTick sirenTick sldTick thrTick titleTick tlTick trainLifeTick trainsTick truckTick uizTick vehTick weatherTick xfTick ztTick zvTick camApply tagsDraw natRebuild hud save obstBuild grdLocs gGrid gridPath railSync railNet natRebuild dmgTagDraw liveMigrate spFix'.split(' ');
+const PF_SAFE=new Set(['peopleTick','vehTick','animTick','lifeTick','carTick','petTick','facTick','fltTick','logiAll','logiTick','zoneAnim','gathTick','zoneWorkers','landTick','disTick','nodeTick','moreTick','gaTick','trainsTick','grdTick','weatherTick','buildTick','rentTick','titleTick','agTick','commTick','extTick','gtTick','hdlTick','insTick','lampTick','needTick','repTick','sirenTick','thrTick','tlTick','truckTick','xfTick','ztTick','zvTick','carsTick','hopTick','pjTick','dmgFxTick','furFxTick','riseTick','actTick','peekTick','idleTick','goalTick','introTick']);
+const PF_NAMES='actTick agTick airFarTick animTick bal2Tick balTick buildTick carsTick commTick ctxTick cullTick disTick dmgFxTick extTick fltTick furFxTick gaTick gfxTick goalTick grdTick gtTick guideArrowTick guideTick hdlTick hopTick idleTick indoorTick insTick introTick lampTick landTick lifeTick lightTick logiAll meTick miniTick moreTick needTick nodeTick peekTick peopleTick petTick pjTick rail2Tick repTick riseTick sirenTick sldTick thrTick titleTick tlTick trainLifeTick trainsTick truckTick uizTick vehTick weatherTick xfTick ztTick zvTick camApply tagsDraw natRebuild hud save obstBuild grdLocs gGrid gridPath railSync railNet natRebuild dmgTagDraw liveMigrate spFix'.split(' ');
 const PFW={};
 for(const nm of PF_NAMES){let f;try{f=eval(nm)}catch(e){continue}if(typeof f!=='function'||PFW[nm])continue;PFW[nm]=1;const safe=PF_SAFE.has(nm);
   const w=function(dt){if(safe&&PFX.k[nm]>1){PFX.acc[nm]=(PFX.acc[nm]||0)+(+dt||0);PFX.n[nm]=(PFX.n[nm]||0)+1;if(PFX.n[nm]<PFX.k[nm])return;PFX.n[nm]=0;const a=PFX.acc[nm];PFX.acc[nm]=0;dt=Math.min(.2,a)}
-    const t0=performance.now();try{return safe?f.call(this,dt):f.apply(this,arguments)}finally{const d=performance.now()-t0;PFX.t[nm]=(PFX.t[nm]||0)+d;PFX.c[nm]=(PFX.c[nm]||0)+1;if(d>(PFX.mx[nm]||0))PFX.mx[nm]=d}};
+    const t0=performance.now();try{return (safe&&PFX.k[nm]>1)?f.call(this,dt):f.apply(this,arguments)}finally{const d=performance.now()-t0;PFX.t[nm]=(PFX.t[nm]||0)+d;PFX.c[nm]=(PFX.c[nm]||0)+1;if(d>(PFX.mx[nm]||0))PFX.mx[nm]=d}};
   try{eval(nm+'=w')}catch(e){}}
 {const r0=renderer.render.bind(renderer);renderer.render=function(a,b){const t0=performance.now();r0(a,b);PFX.t.render=(PFX.t.render||0)+performance.now()-t0;PFX.c.render=(PFX.c.render||0)+1;PFX.fr++;pfSec()}}
 function pfSec(){const now=performance.now();if(now-PFX.last<1000)return;const sec=(now-PFX.last)/1000;PFX.last=now;PFX.fps=PFX.fr/sec;const fr=Math.max(1,PFX.fr);PFX.fr=0;
@@ -5113,6 +5113,185 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 {const ss=skySetF;skySetF=function(f,live){const so=TOOL==='sel'&&SEL!=null?byId(SEL):null;ss(f,live);if(live||!so||so.t!=='road'||!ROADS[so.k]||!ROADS[so.k].sky)return;const seen=new Set([so.id]);const st=[so];while(st.length){const a=st.pop();for(const q of S.objs){if(seen.has(q.id)||q.t!=='road'||!ROADS[q.k]||!ROADS[q.k].sky||!q.pts)continue;const near=[0,q.pts.length-1].some(i=>[0,a.pts.length-1].some(j=>Math.hypot(q.pts[i].x-a.pts[j].x,q.pts[i].z-a.pts[j].z)<3));if(near){seen.add(q.id);st.push(q);q.hgt=so.hgt;BRP.delete(q.id);place(q)}}}if(seen.size>1){railSig='';skyStnRefresh();toast(`🏗️ 相連的 ${seen.size} 段軌道一起改成 ${f} 樓`,1800)}}}
 // 讀檔時：舊的空中軌道也全部重新對齊一次
 setTimeout(()=>{try{if(S&&S.objs)skyRelink()}catch(e){}},4000);
+
+/* ======================= 2.72：大範圍清除樹木花草、搭火車按鈕不被小地圖擋住、私人飛機選目的地＋邀請隊友 ======================= */
+// 地形工具 →「🪓 大範圍清除樹木花草」：用筆刷刷過去，範圍內的樹、花、草、石頭全部清掉
+let CLRN=0,CLRT=0;
+{const br0=brush;brush=function(cx,cz,mode,rad,dt,ref){if(mode!=='clear')return br0.apply(this,arguments);const R=rad*1.15;const kill=new Set();for(const o of S.objs){if(o.t!=='nat'||o.lock)continue;const dx=o.x-cx,dz=o.z-cz;if(dx*dx+dz*dz<R*R)kill.add(o)}
+  if(kill.size){for(const o of kill){const g=OBJM.get(o.id);if(g){OBJG.remove(g)}OBJM.delete(o.id);tagDrop(o.id)}S.objs=S.objs.filter(o=>!kill.has(o));natDirty=true;CLRN+=kill.size;S.mat.wood=(S.mat.wood||0)+kill.size;dirty()}
+  const now=performance.now();if(CLRN&&now-CLRT>900){CLRT=now;toast(`🪓 清掉了 ${CLRN} 棵樹木花草（木材 +${CLRN}）`,1400);CLRN=0}return 0}}
+// 搭火車、下火車、視角按鈕移到畫面下方中間，不會被右下角小地圖擋住
+{const st=document.createElement('style');st.textContent='#trnB{right:auto!important;left:50%!important;transform:translateX(-50%);bottom:calc(236px + env(safe-area-inset-bottom))!important;z-index:31!important;font-size:17px!important;padding:10px 18px!important;border-radius:22px}#rcamB{right:auto!important;left:calc(50% + 120px)!important;bottom:calc(236px + env(safe-area-inset-bottom))!important;z-index:31!important}';document.head.appendChild(st)}
+
+/* ---- 私人飛機：選擇飛去哪個機場或航廈、機內視角修正、邀請隊友一起搭 ---- */
+const isTerm=o=>(o.t==='dec'&&o.k==='terminal')||(o.t==='house'&&o.sign&&/航廈/.test(o.sign));
+function pjDests(from){const L=[{key:'loop',n:'🔁 繞小鎮一圈再回來'}];const rws=S.objs.filter(o=>o.t==='dec'&&o.k==='runway'&&!(o.bt!=null&&o.bt<1));
+  rws.forEach((r,i)=>{if(r!==from)L.push({key:'r'+r.id,n:'🛬 '+(r.sign||('機場跑道 '+(i+1))),rw:r})});
+  for(const t of S.objs){if(!isTerm(t))continue;let b=null,bd=600;for(const r of rws){const d=Math.hypot(r.x-t.x,r.z-t.z);if(d<bd){bd=d;b=r}}if(b)L.push({key:'t'+t.id,n:'🏢 '+(t.sign||'機場航廈'),rw:b,term:t})}return L}
+pjH=function(o){if(!S.pjet)return `<div class="lab">🛩️ 私人飛機</div><button class="hb" data-pj="buy" style="width:100%">🛩️ 買一架私人飛機 ${money(PJ_COST)}</button>`;const L=pjDests(o);if(!L.some(d=>d.key===S.pjDest))S.pjDest='loop';const co=typeof CO!=='undefined'&&CO.role&&CO.ready&&(CO.members||[]).some(m=>m.on!==false&&m.uid!==CO.uid);
+  return `<div class="lab">🛩️ 私人飛機・要飛去哪裡？</div><div class="chips">${L.map(d=>`<button data-pjd="${d.key}" class="${S.pjDest===d.key?'on':''}">${d.n}</button>`).join('')}</div>${co?`<label style="display:block;margin:6px 0;font-size:14px"><input type="checkbox" id="pjInv" ${S.pjInv!==0?'checked':''}> 👥 邀請隊友一起搭</label>`:''}<button class="hb g" data-pj="ride" style="width:100%">🛩️ 上飛機出發</button>`};
+pjBind=function(d,o){d.querySelectorAll('[data-pjd]').forEach(b=>b.onclick=()=>{S.pjDest=b.dataset.pjd;SFX.click();editShow()});const iv=d.querySelector('#pjInv');if(iv)iv.onchange=()=>{S.pjInv=iv.checked?1:0};
+  d.querySelectorAll('[data-pj]').forEach(b=>b.onclick=()=>{if(b.dataset.pj==='buy'){if(!spend(PJ_COST,'私人飛機'))return;S.pjet=1;SFX.cash();dirty();toast('🛩️ 買到私人飛機了！可以從任何機場跑道搭乘',2600);editShow();return}
+    const dest=pjDests(o).find(x=>x.key===S.pjDest)||{key:'loop'};const inv=iv&&iv.checked;pjStart(o,dest,0);if(PJ&&inv){PJ.inv=1;coopSend({t:'b7pj',rw:o.id,dk:dest.key,n:coopName(),at:Date.now()});toast('📨 已經邀請隊友一起搭飛機',2000)}})};
+// 航線：起飛 → 飛到目的地機場上空 → 降落
+function pjRoute(rw,dest){const P0=pjPath();if(!dest||!dest.rw||dest.rw===rw)return P0;const g=OBJM.get(rw.id),dg=OBJM.get(dest.rw.id);if(!g||!dg)return P0;g.updateMatrixWorld(true);dg.updateMatrixWorld(true);
+  const P=P0.slice(0,7);const loc=(x,y,z)=>{const w=dg.localToWorld(V(x,y,z));return g.worldToLocal(w)};const sc=g.getWorldScale(V(0,0,0)).x||1;
+  const a=V(P[6][0],P[6][1],P[6][2]);const app=[[0,150,-900],[0,60,-330],[0,14,-130],[0,1.3,-55],[0,1.3,30],[0,1.3,48],[14,1.3,48]].map(q=>loc(q[0],q[1],q[2]));
+  // 中途：拉到巡航高度
+  const mid=a.clone().lerp(app[0],.5);mid.y=Math.max(mid.y,170);const sp=60/sc;const dd=(p,q)=>Math.max(4,p.distanceTo(q)/sp);
+  P.push([mid.x,mid.y,mid.z,dd(a,mid)]);P.push([app[0].x,app[0].y,app[0].z,dd(mid,app[0])]);const durs=[9,7,3.8,6,2.2,4];const flg=[0,0,0,'out',0,0];
+  for(let i=1;i<app.length;i++){const e=[app[i].x,app[i].y,app[i].z,durs[i-1]];if(flg[i-1])e.push(flg[i-1]);P.push(e)}return P}
+pjStart=function(rw,dest,t0){if(PJ||!rw)return;const g=OBJM.get(rw.id);if(!g)return;if(typeof viewSet!=='undefined'&&S.view)S.view='';const p=planeOf('bizjet');p.scale.setScalar(.75);g.add(p);
+  PJ={rw,g,p,F:{P:pjRoute(rw,dest),t:t0||0},mode:'win',dest:dest&&dest.rw&&dest.rw!==rw?dest:null};ME.visible=false;closePanel();SEL=null;editShow();SFX.click();
+  let c=$('#cabin');if(!c){c=document.createElement('div');c.id='cabin';c.style.cssText='position:fixed;inset:0;z-index:7;pointer-events:none;display:none';c.innerHTML='<div id="cabWin" style="position:absolute;left:50%;top:46%;width:min(46vw,56vh);height:min(62vh,74vw);transform:translate(-50%,-50%);border-radius:42%/32%;box-shadow:0 0 0 14px #c8c4bc,0 0 0 22px #a8a49c,0 0 0 200vmax #ece6dc,inset 0 0 30px rgba(0,0,0,.35)"></div><div style="position:absolute;left:0;right:0;bottom:calc(240px + env(safe-area-inset-bottom));text-align:center;pointer-events:auto"><span id="cabTxt" style="background:#fff8;padding:6px 14px;border-radius:12px;font-size:16px;color:#4a3a2a"></span><br><button class="hb b" id="cabV" style="margin-top:8px">🎥 換視角</button> <button class="hb r" id="cabX" style="margin-top:8px">🪂 提早下飛機</button></div>';document.body.appendChild(c)}
+  c.querySelector('#cabV').onclick=()=>{if(!PJ)return;PJ.mode={win:'front',front:'chase',chase:'win'}[PJ.mode];SFX.click();pjUI()};c.querySelector('#cabX').onclick=()=>{if(PJ){PJ.F.t=1e9;SFX.click()}};
+  c.style.display='block';pjUI();toast(PJ.dest?`🛩️ 起飛！目的地：${(PJ.dest.term||PJ.dest.rw).sign||'另一座機場'}`:'🛩️ 私人飛機要起飛了！繞小鎮一圈再降落',2600)};
+pjUI=function(){const c=$('#cabin');if(!c||!PJ)return;c.querySelector('#cabWin').style.display=PJ.mode==='win'?'block':'none';const nx={win:'🎥 換成駕駛艙前方',front:'🎥 換成機外視角',chase:'🪟 換成窗戶'}[PJ.mode];c.querySelector('#cabV').textContent=nx;
+  const dn=PJ.dest?`・飛往 ${(PJ.dest.term||PJ.dest.rw).sign||'另一座機場'}`:'・繞小鎮一圈';c.querySelector('#cabTxt').textContent={win:'🪟 從窗戶看出去',front:'🧑‍✈️ 駕駛艙前方',chase:'🛩️ 機外視角'}[PJ.mode]+dn+(PJ.mates&&PJ.mates.length?`・同機：${PJ.mates.join('、')}`:'')};
+{const t0=pjTick;pjTick=function(dt){if(!PJ)return;const P=PJ;if(P.dest&&P.F.t+dt>=fltDur(P.F)){// 抵達目的地：在目的地機場（或航廈門口）下飛機
+    P.g.remove(P.p);let w;if(P.dest.term){const t=P.dest.term;const d=(t.d||18)/2+4;w=V(t.x+Math.sin(t.r||0)*d,0,t.z+Math.cos(t.r||0)*d)}else{const dg=OBJM.get(P.dest.rw.id);w=dg?dg.localToWorld(V(22,0,-20)):V(ME.position.x,0,ME.position.z)}
+    ME.position.x=w.x;ME.position.z=w.z;S.mePos={x:w.x,z:w.z};CAM.tx=w.x;CAM.tz=w.z;ME.visible=true;PJ=null;const c=$('#cabin');if(c)c.style.display='none';toast(`🛬 抵達「${(P.dest.term||P.dest.rw).sign||'目的地'}」了，歡迎再搭！`,2600);return}
+  t0(dt);if(PJ)PJ.p.visible=PJ.mode==='chase'}}
+// 機內看出去：把自己這架飛機藏起來（不然鏡頭在機身裡面只看得到灰色），機外視角才顯示
+{const c3=camApply;camApply=function(){c3();if(!PJ)return;const p=PJ.p;p.visible=PJ.mode==='chase';if(PJ.mode==='chase'){p.getWorldPosition(_pjW);p.getWorldQuaternion(_pjQ);const fw=V(0,0,1).applyQuaternion(_pjQ);const e=_pjW.clone().add(fw.clone().multiplyScalar(-22)).add(V(0,7,0));camera.position.copy(e);camera.lookAt(_pjW.clone().add(fw.clone().multiplyScalar(8)))}
+  else if(PJ.mode==='front'){p.getWorldPosition(_pjW);p.getWorldQuaternion(_pjQ);const fw=V(0,0,1).applyQuaternion(_pjQ),up=V(0,1,0).applyQuaternion(_pjQ);const e=_pjW.clone().add(fw.clone().multiplyScalar(2)).add(up.clone().multiplyScalar(.8));camera.position.copy(e);camera.lookAt(e.clone().add(fw.clone().multiplyScalar(30)).add(up.clone().multiplyScalar(-4)))}
+  if(camera.near>.3){camera.near=.3;camera.updateProjectionMatrix()}}}
+// 隊友邀請：收到邀請就跳出視窗，按「一起搭」就從同一個時間點一起飛
+{const cm=coopMsg;coopMsg=function(m){if(m&&m.t==='b7pj'){const rw=byId(m.rw);if(!rw||PJ)return;const dest=pjDests(rw).find(x=>x.key===m.dk)||{key:'loop'};
+    openPanel(`<h2>🛩️ 一起搭飛機！</h2><div style="font-size:16px;line-height:1.8">「${m.n||'隊友'}」邀請你一起搭私人飛機${dest.rw&&dest.rw!==rw?`，飛往「${(dest.term||dest.rw).sign||'另一座機場'}」`:'繞小鎮一圈'}。</div><div class="row2"><button class="hb g" id="pjYes">✈️ 一起搭</button><button class="hb r" id="pjNo">不要</button></div>`,()=>{$('#pjYes').onclick=()=>{closePanel();const late=Math.max(0,(Date.now()-(m.at||Date.now()))/1000);pjStart(rw,dest,late);if(PJ){PJ.mates=[m.n||'隊友'];pjUI()}coopSend({t:'b7pjok',n:coopName()})};$('#pjNo').onclick=closePanel});return}
+  if(m&&m.t==='b7pjok'){if(PJ){PJ.mates=(PJ.mates||[]).concat(m.n||'隊友');pjUI()}toast(`🛩️ 「${m.n||'隊友'}」上飛機了！`,2200);return}return cm.apply(this,arguments)}}
+// 天空不要黑色：清除畫面時用霧的顏色（高空看出去才有天空）
+{const r1=renderer.render.bind(renderer);const cc=new THREE.Color();renderer.render=function(a,b){if(scene.fog){cc.copy(scene.fog.color);renderer.setClearColor(cc)}return r1(a,b)}}
+// 坐飛機時：窗戶往下看得到地面、霧拉遠一點才看得到風景
+let PJFOG=null;{const c4=camApply;camApply=function(){c4();if(PJ){if(!PJFOG)PJFOG={n:scene.fog.near,f:scene.fog.far,cf:camera.far};scene.fog.near=500;scene.fog.far=2200;if(camera.far<2600){camera.far=2600;camera.updateProjectionMatrix()}
+    if(PJ.mode==='win'){const p=PJ.p;p.getWorldPosition(_pjW);p.getWorldQuaternion(_pjQ);const fw=V(0,0,1).applyQuaternion(_pjQ),rt=V(-1,0,0).applyQuaternion(_pjQ);const e=_pjW.clone().add(rt.clone().multiplyScalar(1.2)).add(V(0,.4,0));camera.position.copy(e);const down=_pjW.y-hAt(_pjW.x,_pjW.z)>8?7:2.5;camera.lookAt(e.clone().add(rt.clone().multiplyScalar(10)).add(V(0,-down,0)).add(fw.clone().multiplyScalar(2)))}}
+  else if(PJFOG){scene.fog.near=PJFOG.n;scene.fog.far=PJFOG.f;camera.far=PJFOG.cf;camera.updateProjectionMatrix();PJFOG=null}}}
+
+/* ======================= 2.73：爬樓梯、爬桿、彈跳床、建築無限疊加、從樓梯走進高處的房子 ======================= */
+// ---- 新零件：直欄杆（可以爬）、彈跳床（四種尺寸）----
+const TRAMPS={tr2:[2,'小'],tr3:[3,'中'],tr45:[4.5,'大'],tr6:[6,'特大']};
+PART.pole={n:'直欄杆（可以爬）',em:'🧗',cat:'floor',w:.5,d:.5,h:3,climb:'pole',b:(B,M)=>{const m=mat('',0xc8ccd4,{metalness:.7,roughness:.3});B.add(new THREE.CylinderGeometry(.07,.07,3,10),m,mxAt(0,1.5,0));B.add(new THREE.CylinderGeometry(.16,.16,.08,12),m,mxAt(0,.04,0));for(let y=.5;y<3;y+=.5)B.add(new THREE.TorusGeometry(.09,.02,4,10),mat('',0xe84a3a),mxAt(0,y,0,0,1,1,1,Math.PI/2))}};
+for(const [k,[sz,nm]] of Object.entries(TRAMPS))PART[k]={n:`彈跳床（${nm}・${sz} 公尺）`,em:'🤸',cat:'floor',w:sz,d:sz,h:.9,tramp:sz,b:(B,M)=>{const r=sz/2;const fr=mat('',0x2a6ad8,{metalness:.4}),pad=mat('',[0xe84a3a,0xf8c820,0x5ac06a,0xb85ae8][Object.keys(TRAMPS).indexOf(k)]);
+  B.add(new THREE.CylinderGeometry(r*.86,r*.86,.05,28),mat('',0x1a1a22),mxAt(0,.82,0));B.add(new THREE.TorusGeometry(r*.93,Math.max(.12,r*.07),8,28),pad,mxAt(0,.85,0,0,1,1,1,Math.PI/2));
+  const n=sz<3?4:sz<5?6:8;for(let i=0;i<n;i++){const a=i/n*Math.PI*2;B.add(new THREE.CylinderGeometry(.05,.05,.85,6),fr,mxAt(Math.cos(a)*r*.9,.42,Math.sin(a)*r*.9))}for(let i=0;i<16;i++){const a=i/16*Math.PI*2;B.add(boxG(.03,.03,r*.12),mat('',0xc8ccd4,{metalness:.8}),mxAt(Math.cos(a)*r*.86,.83,Math.sin(a)*r*.86,-a+Math.PI/2))}}};
+// ---- 站得上去的面：地板、樓梯頂、彈跳床、爬桿頂 ----
+let WKS=[],wksSig='';function wkList(){const s=objSig();if(s===wksSig)return WKS;wksSig=s;WKS=[];for(const o of S.objs){if(o.t!=='part')continue;const P=PART[o.k];if(!P)continue;const y0=o.y+(o.oy||0);
+    if(P.tramp)WKS.push({o,k:'c',r:P.tramp/2,y:y0+.85});else if(P.climb||o.k==='st'||o.k==='sts')WKS.push({o,k:'c',r:o.k==='pole'?.7:1.5,y:y0+P.h,top:1});else if(P.cat==='floor'&&P.h<.5)WKS.push({o,k:'r',w:P.w/2,d:P.d/2,y:y0+P.h})}return WKS}
+function wkAt(x,z,ref){let best=null;for(const s of wkList()){if(s.y>ref+.95||s.y<ref-40)continue;const o=s.o;const dx=x-o.x,dz=z-o.z;let ok;if(s.k==='c')ok=dx*dx+dz*dz<s.r*s.r;else{const c=Math.cos(o.r||0),sn=Math.sin(o.r||0);const lx=dx*c-dz*sn,lz=dx*sn+dz*c;ok=Math.abs(lx)<s.w+.1&&Math.abs(lz)<s.d+.1}if(ok&&(best==null||s.y>best))best=s.y}return best}
+{const g0=meGroundY;meGroundY=function(x,z){const g=g0(x,z);if(SLD||CLM||BNC)return g;
+  const up=window.__up?byId(window.__up):null;if(up&&footIn(up,x,z,.3))return baseY(up)+.45+(IN.o===up?(IN.f||0)*FH:0);
+  const ref=ME?ME.position.y:g;const w=wkAt(x,z,ref);return w!=null&&w>g?w:g}}
+// 從高處掉下來：慢慢落下（有重力的感覺）
+let FALLV=0;{const mt=meTick;meTick=function(dt){const y0=ME.position.y;const r=mt(dt);if(!CLM&&!BNC&&!SLD&&!INT&&!(typeof RIDE!=='undefined'&&RIDE)){const y1=ME.position.y;if(y1<y0-.6){FALLV=Math.min(40,FALLV+dt*25);ME.position.y=Math.max(y1,y0-FALLV*dt)}else FALLV=0}return r}}
+// ---- 爬樓梯／爬桿：一路爬到最上面，有爬的動畫 ----
+let CLM=null,clmCD=0,clmLast=null;const isClimb=o=>o&&o.t==='part'&&(o.k==='st'||o.k==='sts'||o.k==='pole');
+function clmChain(p0){const L=[p0];let cur=p0;for(let n=0;n<300;n++){const top=cur.y+(cur.oy||0)+PART[cur.k].h;let nx=null,bd=1e9;for(const q of S.objs){if(!isClimb(q)||L.includes(q))continue;const qy=q.y+(q.oy||0);if(Math.abs(qy-top)>.7)continue;const d=Math.hypot(q.x-cur.x,q.z-cur.z);if(d<3.2&&d<bd){bd=d;nx=q}}if(!nx)break;L.push(nx);cur=nx}return L}
+function clmPath(L){const P=[];L.forEach((o,i)=>{const y0=o.y+(o.oy||0),c=Math.cos(o.r||0),sn=Math.sin(o.r||0);const W=(lx,lz,y)=>({x:o.x+lx*c+lz*sn,z:o.z-lx*sn+lz*c,y});
+    if(o.k==='pole'){P.push({x:o.x+.25,z:o.z,y:y0,m:'pole'});P.push({x:o.x+.25,z:o.z,y:y0+3,m:'pole'})}
+    else if(o.k==='sts'){for(let q=0;q<=12;q++){const a=q*.52;P.push(Object.assign(W(Math.cos(a)*.6,-Math.sin(a)*.6,y0+.25*q+.1),{m:'step'}))}}
+    else{for(let q=0;q<=12;q++)P.push(Object.assign(W(0,-1.83+q*.33,y0+.25*q+.1),{m:'step'}))}});return P}
+function clmStart(p0,down){const L=clmChain(p0);let P=clmPath(L);if(down)P=P.slice().reverse();if(P.length<2)return;CLM={P,i:0,k:0,down,L};ME.visible=true;FALLV=0;SFX.click();toast(down?'⬇️ 往下爬…':(p0.k==='pole'?'🧗 抓著欄杆往上爬！':'🪜 爬樓梯囉！'),1400)}
+const _cv=new THREE.Vector3();
+function clmTick(dt){if(!CLM)return;const C=CLM,P=C.P,u=ME.userData;const a=P[C.i],b=P[C.i+1];if(!b){clmEnd();return}const seg=Math.hypot(b.x-a.x,b.y-a.y,b.z-a.z)||.01;const sp=a.m==='pole'?1.6:2.6;C.k+=dt*sp/seg;if(C.k>=1){C.k=0;C.i++;return}
+  ME.position.set(a.x+(b.x-a.x)*C.k,a.y+(b.y-a.y)*C.k,a.z+(b.z-a.z)*C.k);const t=performance.now()/1000;
+  if(a.m==='pole'){const p=C.L.find(o=>o.k==='pole');const px=p?p.x:a.x,pz=p?p.z:a.z;ME.rotation.y=Math.atan2(px-ME.position.x,pz-ME.position.z);const s=Math.sin(t*9);u.arms[0].rotation.x=-2.6+s*.5;u.arms[1].rotation.x=-2.6-s*.5;u.legs[0].rotation.x=-.6+s*.5;u.legs[1].rotation.x=-.6-s*.5}
+  else{if(Math.hypot(b.x-a.x,b.z-a.z)>.01)ME.rotation.y=Math.atan2(b.x-a.x,b.z-a.z);const s=Math.sin(t*12);u.legs[0].rotation.x=s*.8-.2;u.legs[1].rotation.x=-s*.8-.2;u.arms[0].rotation.x=-s*.6;u.arms[1].rotation.x=s*.6}
+  CAM.tx+=(ME.position.x-CAM.tx)*Math.min(1,dt*4);CAM.tz+=(ME.position.z-CAM.tz)*Math.min(1,dt*4);CAMY=ME.position.y}
+function clmEnd(){const C=CLM;CLM=null;clmCD=1.2;const u=ME.userData;u.arms.forEach(a=>a.rotation.x=0);u.legs.forEach(l=>l.rotation.x=0);const e=C.P[C.P.length-1];CAMY=null;
+  if(C.down){ME.position.y=meGroundY(ME.position.x,ME.position.z);clmLast=null;toast('👣 回到下面了',1200);return}
+  clmLast=C.L[C.L.length-1];ME.position.y=e.y;S.mePos={x:ME.position.x,z:ME.position.z};
+  // 最上面接著房子：直接走進去
+  const h=upHouseNear(ME.position.x,ME.position.z,e.y,3.5);if(h){window.__up=h.id;const r=h.r||0;const d=h.d/2-1;ME.position.x=h.x+Math.sin(r)*d;ME.position.z=h.z+Math.cos(r)*d;toast(`🚪 爬到最上面，走進「${h.name||'房子'}」了`,2000)}else toast('🎉 爬到最上面了！可以走到旁邊的地板或彈跳床，再按「⬇️ 爬下去」回到地面',2600)}
+function upHouseNear(x,z,y,m){for(const h of S.objs){if(h.t!=='house'||h.on==null||!canEnter(h))continue;if(Math.abs(baseY(h)+.45-y)>2.2)continue;if(footIn(h,x,z,-m))return h}return null}
+// ---- 彈跳床：跳到前面的下一張彈跳床，一張接一張 ----
+let BNC=null,bncCD=0;const isTr=o=>o&&o.t==='part'&&PART[o.k]&&PART[o.k].tramp;const trTop=o=>o.y+(o.oy||0)+.85;
+function bncNext(cur,dir,prev){let best=null,bs=1e9;for(const q of S.objs){if(!isTr(q)||q===cur||q===prev)continue;const dx=q.x-cur.x,dz=q.z-cur.z,d=Math.hypot(dx,dz);if(d>45||d<.5||Math.abs(trTop(q)-trTop(cur))>25)continue;let ad=Math.abs(Math.atan2(dx,dz)-dir);while(ad>Math.PI)ad=Math.abs(ad-Math.PI*2);if(ad>1.2)continue;const sc=d*(1+ad*1.5);if(sc<bs){bs=sc;best=q}}return best}
+function bncStart(tr){const dir=ME.rotation.y;BNC={cur:tr,prev:null,dir,ph:'sq',t:0,hops:0,idle:0};FALLV=0;SFX.click()}
+function bncTick(dt){if(!BNC)return;const B2=BNC,u=ME.userData;B2.t+=dt;const t=performance.now()/1000;
+  if(B2.ph==='sq'){const cur=B2.cur;const k=Math.min(1,B2.t/.35);ME.position.set(ME.position.x+(cur.x-ME.position.x)*Math.min(1,dt*8),trTop(cur)-Math.sin(k*Math.PI)*.35,ME.position.z+(cur.z-ME.position.z)*Math.min(1,dt*8));u.legs.forEach(l=>l.rotation.x=-.6*Math.sin(k*Math.PI));u.arms.forEach(a=>a.rotation.x=.4);
+    if(k>=1){const nx=bncNext(cur,B2.dir,B2.prev);B2.t=0;if(nx){B2.from={x:ME.position.x,y:trTop(cur),z:ME.position.z};B2.to=nx;const d=Math.hypot(nx.x-cur.x,nx.z-cur.z);B2.D=clamp(.8+d*.05,.9,2.2);B2.H=Math.max(trTop(cur),trTop(nx))+2.5+d*.18;B2.ph='air';B2.idle=0;try{SFX.place()}catch(e){}}else{B2.idle++;if(B2.idle>=3){bncEnd();return}B2.from={x:cur.x,y:trTop(cur),z:cur.z};B2.to=cur;B2.D=.8;B2.H=trTop(cur)+2.2;B2.ph='air'}}}
+  else{const k=Math.min(1,B2.t/B2.D);const f=B2.from,to=B2.to,ty=trTop(to);const x=f.x+(to.x-f.x)*k,z=f.z+(to.z-f.z)*k;const yl=f.y+(ty-f.y)*k;const hh=B2.H-Math.max(f.y,ty);const y=yl+4*hh*k*(1-k);ME.position.set(x,y,z);if(to!==B2.cur)ME.rotation.y=Math.atan2(to.x-f.x,to.z-f.z);
+    ME.rotation.order='YXZ';ME.rotation.x=(B2.hops%3===2&&to!==B2.cur)?-k*Math.PI*2:0;u.arms.forEach(a=>a.rotation.x=-2.8);u.legs.forEach((l,i)=>l.rotation.x=Math.sin(k*Math.PI)*-.9);
+    if(k>=1){ME.rotation.x=0;if(to!==B2.cur){B2.dir=Math.atan2(to.x-B2.cur.x,to.z-B2.cur.z);B2.prev=B2.cur;B2.cur=to;B2.hops++}B2.ph='sq';B2.t=0}}
+  CAM.tx+=(ME.position.x-CAM.tx)*Math.min(1,dt*3);CAM.tz+=(ME.position.z-CAM.tz)*Math.min(1,dt*3);CAMY=ME.position.y}
+function bncEnd(){const B2=BNC;BNC=null;bncCD=1.5;CAMY=null;ME.rotation.x=0;const u=ME.userData;u.arms.forEach(a=>a.rotation.x=0);u.legs.forEach(l=>l.rotation.x=0);const c=B2.cur;const d=PART[c.k].tramp/2+.6;ME.position.set(c.x+Math.sin(B2.dir)*d,trTop(c),c.z+Math.cos(B2.dir)*d);S.mePos={x:ME.position.x,z:ME.position.z};toast(B2.hops?`🤸 連續彈跳了 ${B2.hops} 張彈跳床！`:'🤸 彈跳！前面沒有別的彈跳床了',1800)}
+{const mt=meTick;meTick=function(dt){if(CLM||BNC)return;return mt(dt)}}
+{const h0=meHit;meHit=function(x,z){if(CLM||BNC)return false;return h0(x,z)}}
+// ---- 每幀：靠近就開始爬／彈跳，最上面顯示「爬下去」；走到高處房子門口就可以進去 ----
+let clmT=0,clmPX=0,clmPZ=0;
+function climbTick(dt){if(CLM){clmTick(dt);return}if(BNC){bncTick(dt);return}clmCD-=dt;bncCD-=dt;if(!ME||INT||ACT||SLD||SKYW||(typeof RIDE!=='undefined'&&RIDE)||(typeof DRV!=='undefined'&&DRV)||ELV.ride||(typeof PJ!=='undefined'&&PJ))return;
+  const x=ME.position.x,z=ME.position.z,y=ME.position.y;const mv=Math.hypot(x-clmPX,z-clmPZ)>.005;clmPX=x;clmPZ=z;
+  // 高處房子
+  if(!window.__up){const h=upHouseNear(x,z,y,.3);if(h&&Math.abs(baseY(h)+.45-y)<1.6)window.__up=h.id}
+  if(bncCD<=0)for(const o of S.objs){if(!isTr(o))continue;const r=PART[o.k].tramp/2;if(Math.hypot(o.x-x,o.z-z)<r*.85&&Math.abs(trTop(o)-y)<1.2){bncStart(o);return}}
+  clmT-=dt;if(clmT>0)return;clmT=.15;let b=$('#clmB');if(!b){b=document.createElement('button');b.id='clmB';b.className='hb o';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(190px + env(safe-area-inset-bottom));z-index:31;font-size:17px;padding:10px 18px;font-weight:bold;display:none;border-radius:24px';document.body.appendChild(b);b.onclick=()=>{if(b._dn)clmStart(b._dn,true);else if(b._up)clmStart(b._up,false)}}
+  let up=null,dn=null;for(const o of S.objs){if(!isClimb(o))continue;const oy=o.y+(o.oy||0),P=PART[o.k];const d=Math.hypot(o.x-x,o.z-z);
+    if(Math.abs(oy-y)<.9&&d<(o.k==='pole'?1.1:o.k==='sts'?1.9:2.6)){const ch=clmChain(o);if(!ch.some(q=>q.y<oy-.5))up=o}
+    if(Math.abs(oy+P.h-y)<.9&&d<(o.k==='pole'?1.2:2)){// 在頂端：找這一串的最下面
+      let bot=o;for(let n=0;n<300;n++){let pv=null;for(const q of S.objs){if(!isClimb(q)||q===bot)continue;const qt=q.y+(q.oy||0)+PART[q.k].h;if(Math.abs(qt-(bot.y+(bot.oy||0)))<.7&&Math.hypot(q.x-bot.x,q.z-bot.z)<3.2){pv=q;break}}if(!pv)break;bot=pv}dn=bot}}
+  if(up&&mv&&clmCD<=0&&!dn){clmStart(up,false);b.style.display='none';return}
+  b._up=up;b._dn=dn;b.style.display=(up||dn)&&!$('#modal').classList.contains('on')?'block':'none';if(dn)b.textContent='⬇️ 爬下去';else if(up)b.textContent=up.k==='pole'?'🧗 爬上欄杆':'🪜 爬上樓梯'}
+{const b2=bal2Tick;bal2Tick=function(dt){b2(dt);try{climbTick(dt)}catch(e){console.warn(e)}}}
+// ---- 建築物可以無限疊加：新蓋的房子可以疊在任何建築、樓梯、欄杆、彈跳床的正上方 ----
+{const tp=topOf;topOf=function(s){if(s&&s.t==='part'){const P=PART[s.k];return s.y+(s.oy||0)+(P?P.h:3)}return tp(s)}}
+{const ao=addObj;addObj=function(o){if(o&&(o.t==='house'||o.t==='tower'))o.st7=1;return ao(o)}}
+{const sf=stackFix;stackFix=function(o){if(!o||!o.st7||!stackable(o))return sf(o);let best=null,bt=-1e9;const chainHas=(s)=>{let q=s,n=0;while(q&&q.on!=null&&n<60){if(q.on===o.id)return true;q=byId(q.on);n++}return false};
+    for(const s of S.objs){if(s===o||s.burnt||(s.bt!=null&&s.bt<1&&s.t!=='part'))continue;let hit=false;
+      if(s.t==='part'){const P=PART[s.k];if(!P||P.cat==='roof'||P.cat==='trim')continue;hit=footIn(o,s.x,s.z,-.3)}
+      else if(stackable(s)){hit=footIn(s,o.x,o.z,.3)}else if(s.t==='lm'){hit=footIn({x:s.x,z:s.z,r:s.r,w:LM[s.k].w,d:LM[s.k].d},o.x,o.z,.3)}
+      if(!hit||chainHas(s))continue;const t=topOf(s);if(t>bt){bt=t;best=s}}
+    if(best){if(o.on!==best.id){o.on=best.id;if(performance.now()>3000)toast(`🏗️ 疊到「${best.t==='part'?PART[best.k].n:best.t==='lm'?LM[best.k].n:best.name||'建築'}」上面了`,1800)}}else if(o.on!=null)delete o.on}}
+
+/* ======================= 2.73：空中花園（可以選尺寸和高度，最大 3×3＝9 格土地） ======================= */
+const GDNSZ=[[1,1],[2,1],[2,2],[3,2],[3,3]];
+const gdnY=o=>Math.max(hAt(o.x,o.z),WATER_Y)+(o.gh||30);
+const gdnCost=o=>Math.round((o.w||60)*(o.d||60)*(8+(o.gh||30)*.08));
+DEC.skygdn={n:'🌳 空中花園（尺寸、高度可以自己設定）',em:'🌳',p:40000,cat:'fun',inc:150,rad:0,parts:DB(B=>{}),
+  anim:{build(g,o){if(!o.w){o.w=60;o.d=60}if(!o.gh)o.gh=(S.gdnF||10)*3;const W=o.w,D=o.d,H=gdnY(o)-g.position.y;const B=new Batch();
+    const con=mat('',0xe8e4dc),gr=mat('grass',0x6ab04a),pv=mat('paver',0xe8dcc8),fr=mat('',0x8a96a4,{metalness:.5,roughness:.4}),gl=mat('',0x9ad0f0,{transparent:true,opacity:.35,roughness:.05});
+    B.add(boxG(W,1,D),con,mxAt(0,H-.5,0));B.add(boxG(W-.6,.12,D-.6),gr,mxAt(0,H+.06,0));
+    // 柱子
+    const nx=Math.max(2,Math.round(W/20)+1),nz=Math.max(2,Math.round(D/20)+1);for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){const x=-W/2+2+(W-4)*i/(nx-1),z=-D/2+2+(D-4)*j/(nz-1);B.add(new THREE.CylinderGeometry(.9,1.1,H,10),con,mxAt(x,H/2-.5,z))}
+    // 玻璃欄杆
+    for(const s of [-1,1]){B.add(boxG(W,1.1,.08),gl,mxAt(0,H+.6,s*(D/2-.1)));B.add(boxG(.08,1.1,D),gl,mxAt(s*(W/2-.1),H+.6,0));B.add(boxG(W,.08,.14),fr,mxAt(0,H+1.15,s*(D/2-.1)));B.add(boxG(.14,.08,D),fr,mxAt(s*(W/2-.1),H+1.15,0))}
+    // 步道（十字）、水池、花圃、樹、長椅、路燈
+    B.add(boxG(W-2,.14,3),pv,mxAt(0,H+.08,0));B.add(boxG(3,.14,D-2),pv,mxAt(0,H+.08,0));B.add(new THREE.CylinderGeometry(4,4,.3,24),mat('stone',0xd8d0c4),mxAt(0,H+.15,0));B.add(new THREE.CylinderGeometry(3.6,3.6,.05,24),mat('',0x4ab8e8,{roughness:.1}),mxAt(0,H+.31,0));B.add(new THREE.CylinderGeometry(.3,.5,1.6,10),mat('stone',0xd8d0c4),mxAt(0,H+1,0));
+    let sd=(o.id||1)*9301;const rn=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};const n=Math.min(260,Math.round(W*D/90));const fc=[0xe84a6a,0xf8c820,0xb85ae8,0xff8a3a,0xffffff,0x3ab0e8];
+    for(let i=0;i<n;i++){const x=(rn()-.5)*(W-6),z=(rn()-.5)*(D-6);if(Math.abs(x)<3||Math.abs(z)<3||Math.hypot(x,z)<6)continue;const r=rn();
+      if(r<.4){const h=3+rn()*3;B.add(cyl(.18,.25,h,6),mat('wood',0x7a5232),mxAt(x,H+h/2,z));B.add(new THREE.SphereGeometry(1.4+rn()*1.2,8,6),mat('',[0x4a9a3a,0x5ab04a,0x3a8a3a,0xe89ab8][Math.floor(rn()*4)]),mxAt(x,H+h+.6,z))}
+      else if(r<.75){B.add(boxG(2.2,.4,1.2),mat('wood',0x8a5a32),mxAt(x,H+.2,z));for(let k=0;k<5;k++)B.add(new THREE.SphereGeometry(.22,6,4),mat('',fc[Math.floor(rn()*fc.length)]),mxAt(x-.8+k*.4,H+.55,z+(rn()-.5)*.6))}
+      else if(r<.88){B.add(boxG(1.8,.12,.5),mat('wood',0xa8784a),mxAt(x,H+.5,z));B.add(boxG(1.8,.5,.1),mat('wood',0xa8784a),mxAt(x,H+.8,z-.22))}
+      else{B.add(cyl(.06,.06,3,6),fr,mxAt(x,H+1.5,z));B.add(new THREE.SphereGeometry(.25,8,6),LAMP_M,mxAt(x,H+3.1,z))}}
+    // 角落：玻璃電梯（從地面直上花園）
+    const ex=W/2-3,ez=D/2-3;B.add(boxG(2.6,H+3,2.6),gl,mxAt(ex,(H+3)/2,ez));for(const a of [-1.3,1.3])for(const b of [-1.3,1.3])B.add(boxG(.18,H+3,.18),fr,mxAt(ex+a,(H+3)/2,ez+b));B.add(boxG(3,.3,3),fr,mxAt(ex,H+3.1,ez));
+    const G=new THREE.Group();B.build(G);g.add(G);const car=new THREE.Mesh(boxG(2.2,2.6,2.2),mat('',0xf4f4f4,{metalness:.3,transparent:true,opacity:.85}));car.position.set(ex,1.3,ez);g.add(car);g.userData.car=car;g.userData.H=H;reg(g,o)},
+   tick(g,t,dt,o){const u=g.userData;if(!u.car)return;if(GDNR&&GDNR.o===o){u.car.position.y=1.3+(u.H)*GDNR.e}}}};
+// 站得上去：花園地面
+{const wl=wkList;wkList=function(){const L=wl();if(L._g)return L;L._g=1;for(const o of S.objs)if(o.t==='dec'&&o.k==='skygdn'&&o.w)L.push({o,k:'r',w:o.w/2-.3,d:o.d/2-.3,y:gdnY(o)+.12});return L}}
+// 在花園上面不會掉下去（玻璃欄杆）；旁邊有樓梯、欄杆頂端或地板接著的地方可以走出去
+const onGdn=(o,x,z,m)=>{const c=Math.cos(o.r||0),s=Math.sin(o.r||0);const dx=x-o.x,dz=z-o.z;const lx=dx*c-dz*s,lz=dx*s+dz*c;return Math.abs(lx)<o.w/2-m&&Math.abs(lz)<o.d/2-m};
+{const h0=meHit;meHit=function(x,z){if(ME&&!CLM&&!BNC){for(const o of S.objs){if(o.t!=='dec'||o.k!=='skygdn'||!o.w)continue;const y=gdnY(o)+.12;if(Math.abs(ME.position.y-y)>.6)continue;if(onGdn(o,ME.position.x,ME.position.z,.3)&&!onGdn(o,x,z,.4)){const w=wkAt(x,z,ME.position.y);if(w==null||Math.abs(w-ME.position.y)>.95)return true}if(onGdn(o,x,z,.3))return false}}return h0(x,z)}}
+// 樓梯、欄杆爬到上面：如果旁邊就是空中花園，直接走進花園
+{const ce=clmEnd;clmEnd=function(){const C=CLM;ce();if(!C||C.down)return;for(const o of S.objs){if(o.t!=='dec'||o.k!=='skygdn'||!o.w)continue;const y=gdnY(o)+.12;if(Math.abs(y-ME.position.y)>3.6)continue;if(!onGdn(o,ME.position.x,ME.position.z,-4))continue;
+    const c=Math.cos(o.r||0),s=Math.sin(o.r||0);const dx=ME.position.x-o.x,dz=ME.position.z-o.z;let lx=dx*c-dz*s,lz=dx*s+dz*c;lx=clamp(lx,-o.w/2+1.5,o.w/2-1.5);lz=clamp(lz,-o.d/2+1.5,o.d/2-1.5);ME.position.x=o.x+lx*c+lz*s;ME.position.z=o.z-lx*s+lz*c;ME.position.y=y;S.mePos={x:ME.position.x,z:ME.position.z};toast('🌳 走進空中花園了！',2000);return}}}
+// 「⬇️ 爬下去」：從花園邊緣也能接回樓梯／欄杆（頂端比花園低一點也可以）
+// ---- 空中花園電梯 ----
+let GDNR=null,gdnT=0;
+function gdnTick(dt){if(GDNR){const r=GDNR;r.t+=dt;const q=Math.min(1,r.t/r.d);r.e=r.up?q*q*(3-2*q):1-q*q*(3-2*q);const y=r.y0+(r.y1-r.y0)*(r.up?r.e:1-r.e);ME.position.set(r.x,y,r.z);CAMY=y;CAM.tx=r.x;CAM.tz=r.z;if(q>=1){GDNR=null;CAMY=null;const o=r.o;const c=Math.cos(o.r||0),s=Math.sin(o.r||0);const off=r.up?V(o.w/2-6,0,o.d/2-6):V(o.w/2+1.5,0,o.d/2-3);ME.position.x=o.x+off.x*c+off.z*s;ME.position.z=o.z-off.x*s+off.z*c;ME.position.y=r.up?gdnY(o)+.12:Math.max(hAt(ME.position.x,ME.position.z),WATER_Y);S.mePos={x:ME.position.x,z:ME.position.z};toast(r.up?'🌳 到空中花園了！':'⬇️ 回到地面了',1800)}return}
+  gdnT-=dt;if(gdnT>0)return;gdnT=.3;let b=$('#gdnB');if(!b){b=document.createElement('button');b.id='gdnB';b.className='hb b';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(282px + env(safe-area-inset-bottom));z-index:31;font-size:16px;padding:9px 16px;display:none;border-radius:22px';document.body.appendChild(b);b.onclick=()=>{const o=b._o;if(!o||GDNR)return;SFX.click();const c=Math.cos(o.r||0),s=Math.sin(o.r||0);const ex=o.w/2-3,ez=o.d/2-3;const x=o.x+ex*c+ez*s,z=o.z-ex*s+ez*c;const yb=Math.max(hAt(x,z),WATER_Y),yt=gdnY(o)+.12;GDNR={o,up:b._up,x,z,y0:yb,y1:yt,t:0,d:Math.max(3,(yt-yb)/8),e:b._up?0:1};b.style.display='none'}}
+  if(!ME||INT||CLM||BNC||SLD||(typeof RIDE!=='undefined'&&RIDE)||(typeof DRV!=='undefined'&&DRV)){b.style.display='none';return}let fo=null,up=true;
+  for(const o of S.objs){if(o.t!=='dec'||o.k!=='skygdn'||!o.w)continue;const y=gdnY(o)+.12;const c=Math.cos(o.r||0),s=Math.sin(o.r||0);const ex=o.w/2-3,ez=o.d/2-3;const x=o.x+ex*c+ez*s,z=o.z-ex*s+ez*c;const d=Math.hypot(ME.position.x-x,ME.position.z-z);
+    if(Math.abs(ME.position.y-y)<1&&onGdn(o,ME.position.x,ME.position.z,0)){fo=o;up=false;break}if(d<9&&ME.position.y<y-3){fo=o;up=true;break}}
+  b._o=fo;b._up=up;b.style.display=fo&&!$('#modal').classList.contains('on')?'block':'none';if(fo)b.textContent=up?'🛗 搭電梯上空中花園':'🛗 搭電梯下去'}
+{const mt=meTick;meTick=function(dt){if(GDNR)return;return mt(dt)}}
+{const b2=bal2Tick;bal2Tick=function(dt){b2(dt);try{gdnTick(dt)}catch(e){console.warn(e)}}}
+// ---- 編輯面板：尺寸、高度 ----
+{const ee=extraEdit;extraEdit=function(){ee.apply(this,arguments);const o=SEL&&byId(SEL);const e=$('#edit');if(!o||!e||o.t!=='dec'||o.k!=='skygdn'||e.querySelector('#gdnEd'))return;const hd=e.querySelector('h3');if(!hd)return;const f=Math.round((o.gh||30)/3);
+  const d=document.createElement('div');d.id='gdnEd';d.innerHTML=`<div class="lab">📐 空中花園大小（1 格土地＝60 公尺）</div><div class="chips">${GDNSZ.map(([a,b])=>`<button data-gs="${a}x${b}" class="${o.w===a*60&&o.d===b*60?'on':''}">${a}×${b} 格</button>`).join('')}</div>
+   <div class="lab">⬆️ 高度：<b>${f} 樓</b>（約 ${f*3} 公尺）</div><div class="chips">${[-10,-1,1,10].map(k=>`<button data-gf="${k}">${k>0?'＋':'－'}${Math.abs(k)}</button>`).join('')}</div><input type="range" id="gdnR" min="1" max="200" value="${f}" style="width:100%">
+   <div style="font-size:12px;color:#7a6a4a">造價 ${money(gdnCost(o))}・角落有玻璃電梯；也可以在邊緣蓋樓梯或直欄杆爬上來（樓梯頂端要接近花園的高度）</div>`;hd.after(d);
+  const apply=(w,dd,f2)=>{const old=gdnCost(o);const ow=o.w,od=o.d,og=o.gh;o.w=w;o.d=dd;o.gh=f2*3;const add=gdnCost(o)-old;if(add>0&&S.mode!=='free'&&!spend(add,'空中花園加大／加高')){o.w=ow;o.d=od;o.gh=og;return}S.gdnF=f2;wksSig='';place(o);dirty();SFX.click();editShow()};
+  d.querySelectorAll('[data-gs]').forEach(b=>b.onclick=()=>{const [a,c]=b.dataset.gs.split('x').map(Number);apply(a*60,c*60,f)});d.querySelectorAll('[data-gf]').forEach(b=>b.onclick=()=>apply(o.w,o.d,clamp(f+(+b.dataset.gf),1,200)));const r=d.querySelector('#gdnR');r.onchange=()=>apply(o.w,o.d,+r.value)}}
 
 /* ======================= 編輯面板（選到東西時出現） ======================= */
 const chipsH=(key,opts,cur,lock)=>`<div class="chips">${Object.entries(opts).map(([k,n])=>`<button data-${key}="${k}" class="${String(cur)===k?'on':''}" ${lock&&lock(k)?'disabled style="opacity:.4"':''}>${n}</button>`).join('')}</div>`;
