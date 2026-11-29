@@ -2858,7 +2858,7 @@ const PATHC=new Map();let pathSig='',pathSigT=0;
 function pathGet(key,a,b){if(performance.now()-pathSigT>3000){pathSigT=performance.now();const sig=S.objs.filter(o=>BLK(o)||o.t==='road').length+'|'+S.objs.length;if(sig!==pathSig){pathSig=sig;PATHC.clear()}}let c=PATHC.get(key);if(!c){const P=pathFind(a,b);c={P,L:polyLen(P)};PATHC.set(key,c)}return c}
 /* ---- 中央物流倉庫 ---- */
 Object.assign(FAC,{whub:{n:'中央物流倉庫',em:'🏬',p:12000,d:'自動化物流的中心：運輸車把材料送到這裡，搬運機器人、無人機從這裡把原料送去各工廠',in:{},out:{},t:1e9,safe:'hub',h:{w:18,d:14,floors:2,wall:'siding',wallC:0xd8d0b8,roof:'shed',roofM:'metal',roofC:0x4a6a8a,pitch:.3,win:'wide',sign:'🏬 物流倉庫',signBg:'#2a5a8a'}}});
-const hubOf=(x,z)=>{let b=null,bd=1e9;for(const o of S.objs)if(o.fac==='whub'&&!(o.bt!=null&&o.bt<1)){const d=Math.hypot(o.x-x,o.z-z);if(d<bd){bd=d;b=o}}return b};
+let HUBC=null;const hubOf=(x,z)=>{const now=performance.now();if(HUBC&&now-HUBC.t<500&&Math.abs(HUBC.x-x)<25&&Math.abs(HUBC.z-z)<25)return HUBC.r;const r=hubOf0(x,z);HUBC={x,z,r,t:now};return r};const hubOf0=(x,z)=>{let b=null,bd=1e9;for(const o of S.objs)if(o.fac==='whub'&&!(o.bt!=null&&o.bt<1)){const d=Math.hypot(o.x-x,o.z-z);if(d<bd){bd=d;b=o}}return b};
 const hubDoor=h=>{const r=h.r||0,L=h.d/2+3;return {x:h.x+Math.sin(r)*L,z:h.z+Math.cos(r)*L}};
 const facDoor=o=>{const r=o.r||0,L=o.d/2+2.5;return {x:o.x+Math.sin(r)*L,z:o.z+Math.cos(r)*L}};
 /* ---- 搬運機器人、無人機 ---- */
@@ -5081,9 +5081,38 @@ function pfDraw(){let d=$('#pfBox');if(!d){d=document.createElement('div');d.id=
   d.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><b>📊 效能檢查・每秒 ${PFX.fps.toFixed(0)} 張畫面</b><button class="hb r" data-pfx="1" style="padding:2px 8px">✖</button></div><small>每一張畫面各項花的時間（毫秒）。超過 16 毫秒就會覺得卡。卡的時候請截圖給我。</small>
   <table style="width:100%;margin-top:4px;border-collapse:collapse">${PFX.top.map(r=>`<tr style="color:${r.ms>8?'#c8301a':r.ms>3?'#c87a10':'#4a3020'}"><td>${PFN[r.k]||r.k}</td><td style="text-align:right">${r.ms.toFixed(1)}</td><td style="text-align:right;color:#998"><small>最慢 ${r.mx.toFixed(0)}</small></td></tr>`).join('')}</table>
   ${sk.length?`<small style="color:#2a7a3a">⚙️ 已自動分攤：${sk.map(k=>`${PFN[k]||k}（每 ${PFX.k[k]} 張算一次）`).join('、')}</small>`:''}`}
-{const u0=uizPanel;uizPanel=function(){const r=u0.apply(this,arguments);try{const b=document.createElement('div');b.innerHTML=`<div class="lab">📊 效能檢查</div><div class="chips"><button class="hb ${PFX.show?'g':''}" id="pfTg">${PFX.show?'關閉效能檢查':'打開效能檢查（看哪裡最卡）'}</button></div>`;const box=$('#mbody')||$('#modal .body')||document.querySelector('#modal');box.appendChild(b);b.querySelector('#pfTg').onclick=()=>{SFX.click();PFX.show=PFX.show?0:1;if(PFX.show){pfDraw();closePanel()}else{const d=$('#pfBox');if(d)d.remove();closePanel()}}}catch(e){}return r}}
+{const u0=uizPanel;uizPanel=function(){const r=u0.apply(this,arguments);try{const b=document.createElement('div');b.innerHTML=`<div class="lab">📊 效能檢查</div><div class="chips"><button class="hb ${PFX.show?'g':''}" id="pfTg">${PFX.show?'關閉效能檢查':'打開效能檢查（看哪裡最卡）'}</button></div>`;const box=$('#panel');if(!box||box.querySelector('#pfTg'))return r;box.appendChild(b);b.querySelector('#pfTg').onclick=()=>{SFX.click();PFX.show=PFX.show?0:1;if(PFX.show){pfDraw();closePanel()}else{const d=$('#pfBox');if(d)d.remove();closePanel()}}}catch(e){}return r}}
 // 右下角小地圖往上移，不要擋到下面的按鈕
 let miniPT=0;{const mt=miniTick;miniTick=function(dt){mt(dt);miniPT-=dt;if(miniPT>0)return;miniPT=.4;const M=$('#miniMap');if(!M||M.style.display==='none')return;const base=isMob()?150:118;let bt=base;const sb=$('#sub');if(sb&&sb.style.display!=='none'&&sb.children.length&&getComputedStyle(sb).display!=='none'){const r=sb.getBoundingClientRect();if(r.height>0)bt=Math.max(base,innerHeight-r.top+8)}const v=Math.round(bt)+'px';if(M.style.bottom!==v)M.style.bottom=v}}
+
+/* ======================= 2.71：運輸機器人／貨車尋路超慢（一次要好幾秒）→ 改用共用的尋路地圖＋每幀限量 ======================= */
+// 舊方法：每一格都去檢查全部房子，一條路要算好幾秒；而且地圖上任何東西數量一變就全部重算 → 嚴重卡頓
+pathFind=function(a,b){let g=null;try{g=gridPath(a,b)}catch(e){}if(g&&g.length>1)return g;return [a,b]};
+let PGsig='',PGt=0,PGbud=0,PGbt=0;const PGOLD=new Map();
+pathGet=function(key,a,b){const now=performance.now();
+  if(now-PGt>3000){PGt=now;let n=0,sx=0;for(const o of S.objs){if(o.t==='road'||BLK(o)){n++;sx+=(o.x||0)*1.7+(o.z||0)*.9+(o.id||0)}}const sig=n+'|'+Math.round(sx);if(sig!==PGsig){const first=!PGsig;PGsig=sig;if(!first){for(const [k,v] of PATHC)PGOLD.set(k,v)}PATHC.clear()}}
+  let c=PATHC.get(key);if(c)return c;
+  if(now-PGbt>40){PGbt=now;PGbud=0}
+  if(PGbud<6){const t0=performance.now();const P=pathFind(a,b);c={P,L:polyLen(P)};PATHC.set(key,c);PGOLD.delete(key);PGbud+=performance.now()-t0+1;return c}
+  // 這一幀算夠了：先用舊路線（或直線）走，下一幀再算
+  const o=PGOLD.get(key);if(o)return o;const P=[a,b];return {P,L:polyLen(P)}};
+// 物流機器人每一台都重找一次中央倉庫 → 改成每幀找一次
+
+/* ---- 空中軌道：同一樓層就是同一個高度，接頭一定對得上 ---- */
+const skyTop=(o,gmax)=>{const base=WATER_Y+2;return Math.max(base+skyHgt(o),gmax+4)};
+{const bp0=brProfile;brProfile=function(o){const R=ROADS[o.k];if(!R||!R.sky)return bp0(o);const P=bp0(o);const top=skyTop(o,Math.max(...P.g));P.top=top;P.y=P.pts.map(()=>top);return P}}
+// 鋪新的空中軌道時，接到旁邊的空中軌道就自動用一樣的高度，端點也自動對齊
+function skyLink(o){if(!o||o.t!=='road'||!ROADS[o.k]||!ROADS[o.k].sky||!o.pts||o.pts.length<2)return false;let ch=false;
+  for(const end of [0,o.pts.length-1]){const p=o.pts[end];let best=null,bd=12;for(const q of S.objs){if(q===o||q.t!=='road'||!ROADS[q.k]||!ROADS[q.k].sky||!q.pts)continue;for(const qe of [0,q.pts.length-1]){const d=Math.hypot(q.pts[qe].x-p.x,q.pts[qe].z-p.z);if(d<bd){bd=d;best={q,qe}}}}
+    if(best){const qp=best.q.pts[best.qe];if(bd>.01){o.pts[end]={x:qp.x,z:qp.z};ch=true}if(o.hgt!==best.q.hgt){o.hgt=best.q.hgt;ch=true}}}return ch}
+{const ao=addObj;addObj=function(o){if(o&&o.t==='road'&&ROADS[o.k]&&ROADS[o.k].sky){if(o.hgt==null)o.hgt=(S.skyF||10)*3;skyLink(o)}return ao(o)}}
+// 「對齊接頭」按下去之後，空中軌道也一起把高度對齊
+function skyRelink(){let n=0;for(const o of S.objs)if(o.t==='road'&&ROADS[o.k]&&ROADS[o.k].sky&&skyLink(o)){BRP.delete(o.id);place(o);n++}if(n){railSig='';skyStnRefresh();dirty()}return n}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(!b||!/對齊接頭/.test(b.textContent))return;setTimeout(()=>{const n=skyRelink();if(n)toast(`🔧 已經把 ${n} 段空中軌道的高度和接頭對齊`,2000)},60)},true);
+// 改某一段的高度時，相連的空中軌道一起改，才不會斷掉
+{const ss=skySetF;skySetF=function(f,live){const so=TOOL==='sel'&&SEL!=null?byId(SEL):null;ss(f,live);if(live||!so||so.t!=='road'||!ROADS[so.k]||!ROADS[so.k].sky)return;const seen=new Set([so.id]);const st=[so];while(st.length){const a=st.pop();for(const q of S.objs){if(seen.has(q.id)||q.t!=='road'||!ROADS[q.k]||!ROADS[q.k].sky||!q.pts)continue;const near=[0,q.pts.length-1].some(i=>[0,a.pts.length-1].some(j=>Math.hypot(q.pts[i].x-a.pts[j].x,q.pts[i].z-a.pts[j].z)<3));if(near){seen.add(q.id);st.push(q);q.hgt=so.hgt;BRP.delete(q.id);place(q)}}}if(seen.size>1){railSig='';skyStnRefresh();toast(`🏗️ 相連的 ${seen.size} 段軌道一起改成 ${f} 樓`,1800)}}}
+// 讀檔時：舊的空中軌道也全部重新對齊一次
+setTimeout(()=>{try{if(S&&S.objs)skyRelink()}catch(e){}},4000);
 
 /* ======================= 編輯面板（選到東西時出現） ======================= */
 const chipsH=(key,opts,cur,lock)=>`<div class="chips">${Object.entries(opts).map(([k,n])=>`<button data-${key}="${k}" class="${String(cur)===k?'on':''}" ${lock&&lock(k)?'disabled style="opacity:.4"':''}>${n}</button>`).join('')}</div>`;
