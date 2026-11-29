@@ -760,7 +760,7 @@ function groundAt(cx,cy){rayAt(cx,cy);const o=ray.ray.origin,d=ray.ray.direction
   while(t<mx){st=Math.max(.4,t*.004);const nt=t+st;if(f(nt)<0){let a=t,b=nt;for(let k=0;k<14;k++){const m=(a+b)/2;if(f(m)<0)b=m;else a=m}const x=o.x+d.x*b,z=o.z+d.z*b;if(Math.abs(x)>HALF||Math.abs(z)>HALF)return null;return V(x,o.y+d.y*b,z)}t=nt;if(d.y>=0&&o.y+d.y*t>80)return null}return null}
 function objAt(cx,cy){rayAt(cx,cy);const hs=ray.intersectObjects(OBJG.children,true);for(const h of hs){let o=h.object;while(o&&o.userData.id==null)o=o.parent;if(o)return byId(o.userData.id)}
   return natAt()}
-const _cp=V();function natAt(){let b=null,bd=1e9;const O=ray.ray.origin,D=ray.ray.direction;for(const o of S.objs){if(o.t!=='nat')continue;const r=(NAT[o.k].r||1)*(o.s||1);_cp.set(o.x,hAt(o.x,o.z)+r*1.2,o.z);const t=_cp.clone().sub(O).dot(D);if(t<0)continue;const d=O.clone().addScaledVector(D,t).distanceTo(_cp);if(d<r*1.3&&t<bd){bd=t;b=o}}return b}
+const _cp=V();function natAt(){let b=null,bd=1e9;const O=ray.ray.origin,D=ray.ray.direction;for(const o of S.objs){if(o.t!=='nat')continue;const r=(NAT[o.k].r||1)*(o.s||1);_cp.set(o.x,hAt(o.x,o.z)+(o.oy||0)+r*1.2,o.z);const t=_cp.clone().sub(O).dot(D);if(t<0)continue;const d=O.clone().addScaledVector(D,t).distanceTo(_cp);if(d<r*1.3&&t<bd){bd=t;b=o}}return b}
 const snap=v=>Math.round(v*2)/2;
 const PT=new Map();let G=null;// 正在進行的動作
 const cv=renderer.domElement;
@@ -5266,7 +5266,7 @@ DEC.skygdn={n:'🌳 空中花園（飄浮在空中，可選造型、尺寸、高
     if(SQ)B.add(boxG(W-.4,.14,D-.4),mat(top[0],top[1]),mxAt(0,H+.05,0));else{const PL=gdnPolyL(o);const S2=new THREE.Shape();PL.forEach((p,i)=>i?S2.lineTo(p.x*.99,-p.z*.99):S2.moveTo(p.x*.99,-p.z*.99));const g2=new THREE.ShapeGeometry(S2,4);g2.rotateX(-Math.PI/2);B.add(g2,mat(top[0],top[1]),mxAt(0,H+.13,0))}
     // 欄杆
     const fr=mat('',0x8a96a4,{metalness:.5}),gl=mat('',0x9ad0f0,{transparent:true,opacity:.3});{const PL=gdnPolyL(o);for(let i=0;i<PL.length;i++){const p=PL[i],q=PL[(i+1)%PL.length];const L=Math.hypot(q.x-p.x,q.z-p.z);if(L<.05)continue;const mx=(p.x+q.x)/2*.995,mz=(p.z+q.z)/2*.995,ry=Math.atan2(q.x-p.x,q.z-p.z);B.add(boxG(.08,1.1,L),gl,mxAt(mx,H+.6,mz,ry));B.add(boxG(.14,.08,L+.05),fr,mxAt(mx,H+1.15,mz,ry))}}
-    const pv=mat('paver',0xe8dcc8);const n=Math.min(260,Math.round(W*D/90));const fc=[0xe84a6a,0xf8c820,0xb85ae8,0xff8a3a,0xffffff,0x3ab0e8];const tree=(x,z,h,c,r)=>{B.add(cyl(.18,.25,h,6),mat('wood',0x7a5232),mxAt(x,H+h/2,z));B.add(new THREE.SphereGeometry(r||1.6,8,6),mat('',c),mxAt(x,H+h+.6,z))};
+    const pv=mat('paver',0xe8dcc8);const n=0;const fc=[0xe84a6a,0xf8c820,0xb85ae8,0xff8a3a,0xffffff,0x3ab0e8];const tree=(x,z,h,c,r)=>{B.add(cyl(.18,.25,h,6),mat('wood',0x7a5232),mxAt(x,H+h/2,z));B.add(new THREE.SphereGeometry(r||1.6,8,6),mat('',c),mxAt(x,H+h+.6,z))};
     const pine=(x,z,h)=>{B.add(cyl(.2,.3,h*.4,6),mat('wood',0x6a4228),mxAt(x,H+h*.2,z));B.add(new THREE.ConeGeometry(h*.28,h*.8,7),mat('',0x2a6a32),mxAt(x,H+h*.75,z))};
     const palm=(x,z)=>{const h=5+rn()*3;B.add(cyl(.18,.25,h,6),mat('wood',0x9a7448),mxAt(x,H+h/2,z,0,1,1,1,.12));for(let k=0;k<6;k++){const a=k/6*Math.PI*2;B.add(boxG(.5,.08,2.6),mat('',0x3a9a3a),mxAt(x+Math.sin(a)*1.2+h*.06,H+h,z+Math.cos(a)*1.2,a,1,1,1,.4))}};
     {const pk=SQ?1:.7;if(st!=='forest'&&st!=='flower'){B.add(boxG((W-2)*pk,.16,3),pv,mxAt(0,H+.14,0));B.add(boxG(3,.16,(D-2)*pk),pv,mxAt(0,H+.14,0))}else B.add(boxG(2.4,.16,(D-2)*pk),mat('',0xb89a6a),mxAt(0,H+.14,0))}
@@ -5441,6 +5441,41 @@ gdnAddEsc=function(gd,dir){const PL=gdnPolyL(gd);const c=Math.cos(gd.r||0),s=Mat
     if(pass===0){if(!lg||!onGdn(lg,Bx,Bz,2))continue}pick={T,N,lg};break}
   if(!pick){toast('找不到可以放電扶梯的位置');return}if(S.mode!=='free'&&!spend(DEC.escal.p,'電扶梯'))return;const o={t:'dec',k:'escal',x:pick.T.x+pick.N.x*3,z:pick.T.z+pick.N.z*3,r:0,tg:gd.id,edir:dir};if(pick.lg){o.gdn=pick.lg.id;o.on=pick.lg.id}GHIT=null;addObj(o);place(o);dirty();SFX.build();
   toast((dir==='down'?'🛗 加了一座往下的電扶梯':'🛗 加了一座往上的電扶梯')+(pick.lg?'（從下一層花園接上來）':'（從地面接上來）'),2400)};
+
+/* ======================= 2.76：電扶梯改成世界座標（永遠對齊花園）、方向修正、按鈕位置、花園裡的樹木花草變成真的物品 ======================= */
+const ESCG=new Map();
+function escWorld(o,E){const old=ESCG.get(o.id);if(old){OBJG.remove(old);old.traverse(m=>{if(m.isMesh&&m.geometry)m.geometry.dispose()})}ESCG.delete(o.id);if(!E)return;
+  const WG=new THREE.Group();WG.userData.id=o.id;const a=V(E.B.x,E.B.y,E.B.z),b=V(E.T.x,E.T.y,E.T.z);const dir=b.clone().sub(a);const len=dir.length();const G=new THREE.Group();G.position.copy(a.clone().add(b).multiplyScalar(.5));G.lookAt(G.position.clone().add(dir));WG.add(G);
+  const tr=mat('',0xc8ccd4,{metalness:.6,roughness:.35}),gl=mat('',0x9ad0f0,{transparent:true,opacity:.35});const add=(geo,m,x,y,z)=>{const q=new THREE.Mesh(geo,m);q.position.set(x,y,z);q.castShadow=true;G.add(q);return q};
+  add(boxG(2.4,.8,len),tr,0,-.5,0);const tx=escTex().clone();tx.needsUpdate=true;tx.repeat.set(1,len/.45);const stp=add(new THREE.PlaneGeometry(1.6,len),new THREE.MeshStandardMaterial({map:tx}),0,-.08,0);stp.rotation.x=-Math.PI/2;WG.userData.tx=tx;
+  for(const sx of [-1,1]){add(boxG(.06,1,len),gl,sx*.95,.45,0);add(boxG(.14,.1,len),mat('',0x1a1a1e),sx*.95,.98,0)}
+  const pad=(p)=>{const q=new THREE.Mesh(boxG(3.2,.25,3.2),tr);q.position.copy(p).add(V(0,-.13,0));WG.add(q)};pad(a.clone().add(V(E.N.x*1.4,0,E.N.z*1.4)));pad(b.clone().add(V(-E.N.x*1.4,0,-E.N.z*1.4)));
+  if(b.y-a.y>8){const m2=a.clone().lerp(b,.4);const gy=Math.max(hAt(m2.x,m2.z),WATER_Y);if(E.B.y<gy+2){const sp=new THREE.Mesh(cyl(.35,.45,1,8),tr);sp.scale.y=Math.max(1,m2.y-gy-.6);sp.position.set(m2.x,gy+(m2.y-gy-.6)/2,m2.z);WG.add(sp)}}
+  // 起點的指示箭頭（亮亮的），告訴你從哪裡搭
+  const st=o.edir==='down'?b.clone().add(V(-E.N.x*1.4,0,-E.N.z*1.4)):a.clone().add(V(E.N.x*1.4,0,E.N.z*1.4));const ar=new THREE.Mesh(new THREE.ConeGeometry(.5,1,4),new THREE.MeshBasicMaterial({color:o.edir==='down'?0x3a8aff:0x3ad86a}));ar.position.copy(st).add(V(0,2.2,0));ar.rotation.x=Math.PI;WG.add(ar);WG.userData.ar=ar;
+  OBJG.add(WG);ESCG.set(o.id,WG)}
+DEC.escal.anim={build(g,o){const E=escCalc(o);g.userData.E=E;o.ex=E||null;if(E){o.tg=E.gd;o.x=E.B.x+E.N.x*1.4;o.z=E.B.z+E.N.z*1.4;o.r=0;o.rx=0;o.rz=0;o.s=1;o.oy=0}
+    if(!E){const m=new THREE.Mesh(boxG(2,.3,4),mat('',0x8a96a4));m.position.y=.15;g.add(m)}escWorld(o,E);reg(g,o)},
+  tick(g,t,dt,o){const W=ESCG.get(o.id);if(!W)return;const tx=W.userData.tx;if(tx)tx.offset.y+=(o.edir==='down'?-1:1)*dt*1.2;if(W.userData.ar)W.userData.ar.position.y+=Math.sin(t*4)*.01}};
+{const ro=removeObj;removeObj=function(o){if(o&&o.k==='escal')escWorld(o,null);if(o&&o.k==='skygdn'){for(const q of S.objs.slice())if(q.t==='nat'&&q.gdn===o.id)ro(q);natDirty=true}return ro.apply(this,arguments)}}
+// 搭乘按鈕：放在畫面中間偏下（人物旁邊），很明顯
+{const st=document.createElement('style');st.textContent='#escB{top:auto!important;bottom:calc(40% + env(safe-area-inset-bottom))!important;font-size:19px!important;padding:12px 22px!important;box-shadow:0 0 0 4px #fff,0 4px 14px #0006;animation:escP 1.2s infinite}@keyframes escP{50%{transform:translateX(-50%) scale(1.08)}}';document.head.appendChild(st)}
+{const et=escTick;escTick=function(dt){const r=et(dt);return r}}
+// 搭乘偵測放寬：走到起點平台 3 公尺內就自動搭
+{const et=escTick;escTick=function(dt){if(!CLM&&!BNC&&ME&&!INT){for(const o of S.objs){if(o.t!=='dec'||o.k!=='escal'||!o.ex)continue;const E=o.ex;const down=o.edir==='down';const P=down?{x:E.T.x-E.N.x*1.4,z:E.T.z-E.N.z*1.4,y:E.T.y}:{x:E.B.x+E.N.x*1.4,z:E.B.z+E.N.z*1.4,y:E.B.y};if(Math.hypot(ME.position.x-P.x,ME.position.z-P.z)<3&&Math.abs(ME.position.y-P.y)<2&&!(escTick.cd>0)&&(escTick.mv||0)>0){escRide(o,down);return}}}return et(dt)}}
+{let lx=0,lz=0;const b2=bal2Tick;bal2Tick=function(dt){if(ME){const m=Math.hypot(ME.position.x-lx,ME.position.z-lz);escTick.mv=m>.01?.5:Math.max(0,(escTick.mv||0)-dt);lx=ME.position.x;lz=ME.position.z}return b2(dt)}}
+// ---- 空中花園的樹木花草、長椅、路燈都變成真的物品（可以刪除、也可以再種） ----
+const GDNNAT={lawn:['oak','cherry','maple','bench','lamp','mixf','tulip','bush'],japan:['pine','cherry','bigrock','rock','bamboo','azalea','maple'],flower:['lav','rose','sunf','tulip','tulipy','hydra','cosmos','mixf','wmill'],forest:['pine','oak','birch','cypress','bush','rock','willow'],tropic:['palm','palm','parasol','cactus','bench','bush'],ruins:['statue','rock','bigrock','dead','bush','cypress','well']};
+function gdnSpawn(o){for(const q of S.objs.slice())if(q.t==='nat'&&q.gauto===o.id)removeObj(q);const L=(GDNNAT[o.gs||'lawn']||GDNNAT.lawn).filter(k=>NAT[k]);if(!L.length)return;let sd=(o.id||1)*7919;const rn=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};const n=Math.min(220,Math.round(o.w*o.d/110));const top=gdnY(o)+.12;const c=Math.cos(o.r||0),s=Math.sin(o.r||0);
+  for(let i=0;i<n;i++){const lx=(rn()-.5)*(o.w-6),lz=(rn()-.5)*(o.d-6);if(Math.abs(lx)<2.5||Math.abs(lz)<2.5||Math.hypot(lx,lz)<6||!gdnInL(o,lx,lz,3))continue;const k=L[rn()*L.length|0];const x=o.x+lx*c+lz*s,z=o.z-lx*s+lz*c;S.objs.push({t:'nat',k,x,z,s:.8+rn()*.4,r:rn()*6.28,id:++S.nid,gdn:o.id,gauto:o.id,gchk:1,oy:top-hAt(x,z)+.05})}natDirty=true}
+// 花園本身不再畫樹木花草（改成真的物品）
+{const b0=DEC.skygdn.anim.build;DEC.skygdn.anim.build=function(g,o){const keep=o.gs;if(!o.deco1){o.deco1=1;setTimeout(()=>{if(S.objs.includes(o))gdnSpawn(o)},0)}const fake=Object.assign({},o,{gs:o.gs});return b0(g,o)}}
+// 花園的造型（裡面的東西）在 build 裡會跳過；換造型時重新種
+{const ee=extraEdit;extraEdit=function(){ee.apply(this,arguments);const o=SEL&&byId(SEL);if(!o||o.k!=='skygdn')return;document.querySelectorAll('#gdnEd [data-gst]').forEach(b=>{const f=b.onclick;b.onclick=()=>{f&&f();setTimeout(()=>gdnSpawn(o),0)}})}}
+// 用「種樹／花草」工具在花園上種：自動種在花園上面
+{const nr=natRebuild;natRebuild=function(){const now=performance.now();const g=GHIT&&now-GHT<4000?byId(GHIT):null;for(const o of S.objs){if(o.t!=='nat'||o.gchk)continue;o.gchk=1;if(g&&onGdn(g,o.x,o.z,.3)){o.gdn=g.id;o.oy=gdnY(g)+.12-hAt(o.x,o.z)+.05}}return nr.apply(this,arguments)}}
+// 點花園上的樹木花草：選到的是那個物品（不是整座花園）
+{const oa=objAt;objAt=function(cx,cy){const r=oa(cx,cy);if(r&&r.t==='dec'&&r.k==='skygdn'){const n=natAt();if(n&&n.gdn===r.id)return n}return r}}
 
 /* ======================= 編輯面板（選到東西時出現） ======================= */
 const chipsH=(key,opts,cur,lock)=>`<div class="chips">${Object.entries(opts).map(([k,n])=>`<button data-${key}="${k}" class="${String(cur)===k?'on':''}" ${lock&&lock(k)?'disabled style="opacity:.4"':''}>${n}</button>`).join('')}</div>`;
