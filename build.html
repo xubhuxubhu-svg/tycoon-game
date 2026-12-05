@@ -732,7 +732,7 @@ function subBuild(){if(INT)return;const s=$('#sub');let h='';const lv=LV();const
   else if(TOOL==='deco')h=Object.entries(DECO_CAT).map(([k,n])=>`<button class="c ${TS.dcat===k?'on':''}" data-dc="${k}" style="font-weight:bold">${n}</button>`).join('')+'<br style="flex-basis:100%">'+Object.keys(DEC).filter(k=>DEC[k].cat===TS.dcat).map(k=>chip(k,`${DEC[k].em}${DEC[k].n} ${money(DEC[k].p)}${L(DEC[k])?' 🔒'+DEC[k].lv:''}`,TS.deco===k,L(DEC[k]))).join('');
   else if(TOOL==='garden')h=Object.keys(DEC).filter(k=>DEC[k].cat==='garden').map(k=>chip(k,`${DEC[k].em}${DEC[k].n} ${money(DEC[k].p)}${L(DEC[k])?' 🔒'+DEC[k].lv:''}`,TS.garden===k,L(DEC[k]))).join('')+chip('hedgeF','🟩 畫樹籬',false)+chip('stepR','🪨 畫踏腳石小徑',false);
   else if(TOOL==='water')h=[['pond','🕳️ 刷出池塘'],['fill','🟫 填平水池']].map(([k,n])=>chip(k,n,TS.water===k)).join('')+Object.keys(DEC).filter(k=>DEC[k].cat==='water').map(k=>chip(k,`${DEC[k].em}${DEC[k].n} ${money(DEC[k].p)}${L(DEC[k])?' 🔒'+DEC[k].lv:''}`,TS.water===k,L(DEC[k]))).join('')+chip('lotusW','🪷 種蓮花',false);
-  else if(TOOL==='road')h=(ROADS[TS.road]&&ROADS[TS.road].train?[['line','📏 直線'],['arc','〰️ 弧線'],['free','✍️ 手畫'],['set','⚙️ 火車班次']].map(([m,n])=>`<button class="c ${(window.__rmode||'line')===m?'on':''}" data-rm="${m}" style="font-weight:bold;background:${m==='set'?'#ffe0a0':'#d8f0ff'}">${n}</button>`).join('')+'<br style="flex-basis:100%">':'')+Object.keys(ROADS).map(k=>chip(k,`${ROADS[k].n}（每公尺 ${money(ROADS[k].p)}）`,TS.road===k)).join('');
+  else if(TOOL==='road')h=(ROADS[TS.road]&&ROADS[TS.road].train?[['line','📏 直線'],['arc','〰️ 弧線'],['free','✍️ 手畫'],['set','⚙️ 火車班次']].map(([m,n])=>`<button class="c ${(window.__rmode||'line')===m?'on':''}" data-rm="${m}" style="font-weight:bold;background:${m==='set'?'#ffe0a0':'#d8f0ff'}">${n}</button>`).join('')+'<br style="flex-basis:100%">':'')+Object.keys(ROADS).filter(k=>!ROADS[k].vg).map(k=>chip(k,`${ROADS[k].n}（每公尺 ${money(ROADS[k].p)}）`,TS.road===k)).join('');
   else if(TOOL==='fence')h=Object.keys(FENCES).map(k=>chip(k,`${FENCES[k].n}${L(FENCES[k])?' 🔒'+FENCES[k].lv:''}`,TS.fence===k,L(FENCES[k]))).join('');
   else if(TOOL==='tower')h=Object.entries(TOWERK).map(([k,n])=>chip(k,n,TS.tower===k)).join('');
   else if(TOOL==='wall')h=Object.entries(WALLK).map(([k,[n]])=>chip(k,n,TS.wallk===k)).join('');
@@ -3683,7 +3683,7 @@ let skyWT=0;function skyWalkTick(dt){skyWalkStep(dt);if(SKYW)return;skyWT-=dt;if
 const TKT={steam:40,emu:60,hsr:200,bus:15};let RIDE=null;const PAX=[];let trnT=0;const _tp={},_tq={};
 function rset(){if(!S.rset)S.rset={steam:{n:1,f:0,dw:4},emu:{n:2,f:1,dw:4},hsr:{n:2,f:0,dw:4}};if(!S.rset.bus)S.rset.bus={n:2,f:0,dw:4};return S.rset}
 const isBusStop=o=>(o.t==='dec'&&o.k==='bus')||(o.t==='house'&&o.sign&&/公車/.test(o.sign)&&!(o.bt!=null&&o.bt<1)&&!o.burnt);
-const stnPred=k=>k==='bus'?isBusStop:(k==='metro'||k==='tour')?isSkyStn:isStn;const KEM={steam:'🚂',emu:'🚆',hsr:'🚄',bus:'🚌'};
+const stnPred=k=>k==='bus'?isBusStop:isSkyStn;const KEM={steam:'🚂',emu:'🚆',hsr:'🚄',bus:'🚌'};
 const TRN=[];let RNET=[];const SWM=[];
 const isStn=h=>h.t==='house'&&h.sign&&/車站|高鐵站/.test(h.sign)&&!/貨運/.test(h.sign)&&!(h.bt!=null&&h.bt<1)&&!h.burnt;
 function railExtraSig(){return JSON.stringify(rset())+'|'+S.objs.filter(o=>isStn(o)||isBusStop(o)||(o.t==="dec"&&o.k==="skystn")).map(h=>h.id+','+Math.round(h.x)+','+Math.round(h.z)).join(',')}
@@ -5499,7 +5499,7 @@ function editShow(){if(INT){intEdit();return}const e=$('#edit');const o=SEL&&byI
     <div class="lab">粗細 ${o.rad} 公尺</div><input type="range" min="1.2" max="6" step=".1" value="${o.rad}" data-rg="rad"><div class="lab">外牆</div>${chipsH('wall',{stone:'石牆',brick:'紅磚',plaster:'灰泥',wood:'原木'},o.wall)}<div class="lab">外牆顏色</div>${swH('wc',WALL_COLS,o.wallC)}
     <div class="lab">塔頂</div>${chipsH('roof',{cone:'尖頂',dome:'圓頂',battlement:'城垛'},o.roof)}<div class="lab">屋頂材質</div>${chipsH('rm',Object.fromEntries(Object.entries(ROOFM).map(([k,x])=>[k,x.n])),o.roofM)}<div class="lab">屋頂顏色</div>${swH('rc',ROOF_COLS,o.roofC)}`+foot}
   else if(o.t==='wall'){h=head('🧱','城牆')+`<div class="lab">長度 ${o.len} 公尺</div><input type="range" min="2" max="500" step=".5" value="${o.len}" data-rg="len"><div class="lab">高度 ${o.h} 公尺（最高 40）</div><input type="range" min="2" max="40" step=".5" value="${o.h}" data-rg="h"><div class="row2" style="margin:4px 0"><button class="hb g" data-hup="3">⬆️ 往上加高一層</button><button class="hb" data-hup="-3">⬇️ 降低</button></div>${rot}<div class="lab">加裝</div><div class="chips">${togH('gate','城門',o.gate)}${togH('slits','箭窗',o.slits)}${togH('windows','城堡窗戶',o.windows)}${togH('walk','城牆走道',o.walk)}${togH('banner','旗幟',o.banner)}<button data-tog="cren" class="${o.cren!==0?'on':''}">${o.cren!==0?'✅':'⬜'} 城垛</button>${togH('but','扶壁',o.but)}${togH('band','裝飾色帶',o.band)}${togH('mach','突出石托',o.mach)}${togH('roofw','屋頂走廊',o.roofw)}${togH('plinth','石砌底座',o.plinth)}</div><div class="lab">城垛樣式</div><div class="chips">${[['block','方塊'],['swallow','燕尾'],['round','圓頂'],['spike','尖刺'],['none','平頂']].map(([k,n])=>`<button data-crs="${k}" class="${(o.crenS||'block')===k?'on':''}">${n}</button>`).join('')}</div><div class="lab">牆面材質</div>${chipsH('wall',{stone:'石牆',brick:'紅磚',plaster:'灰泥',wood:'原木'},o.wall||'stone')}<div class="lab">顏色</div>${swH('wc',WALL_COLS,o.wallC)}`+foot}
-  else if(o.t==='road'){h=head('🛣️','道路')+`<div class="lab">種類</div>${chipsH('rk',Object.fromEntries(Object.entries(ROADS).map(([k,x])=>[k,x.n])),o.k)}`+foot}
+  else if(o.t==='road'){h=head('🛣️','道路')+`<div class="lab">種類</div>${chipsH('rk',Object.fromEntries(Object.entries(ROADS).filter(([k,x])=>!x.vg).map(([k,x])=>[k,x.n])),o.k0||o.k)}`+foot}
   else if(o.t==='fence'){h=head('🚧','圍籬')+`<div class="lab">種類</div>${chipsH('rk',Object.fromEntries(Object.entries(FENCES).map(([k,x])=>[k,x.n])),o.k,k=>(FENCES[k].lv||1)>lv)}`+foot}
   else if(o.t==='lm'){const D=LM[o.k];h=head(D.em,D.n)+`<div style="font-size:13px;color:#7a6a4a">${D.ds||''}<br>${o.bt!=null&&o.bt<1?`👷 施工中 ${Math.floor(o.bt*100)}%`:`估價 ${money(valueOf(o).v)}・觀光收入每分鐘 ${money(lmIncome(o))}`}</div>`+rot+foot}
   else if(o.t==='nat'){h=head(NAT[o.k].em,NAT[o.k].n)+`<div class="lab">大小</div><input type="range" min=".3" max="3" step=".05" value="${o.s||1}" data-rg="s">${rot}`+foot}
@@ -5665,5 +5665,60 @@ function partClusters(){const ps=S.objs.filter(o=>o.t==='part'&&!o.sold);const p
 function clusterValue(c){let x=0,z=0,x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const o of c){x+=o.x;z+=o.z;x0=Math.min(x0,o.x);x1=Math.max(x1,o.x);z0=Math.min(z0,o.z);z1=Math.max(z1,o.z)}x/=c.length;z/=c.length;
   const pseudo={t:'house',x,z,w:Math.max(4,x1-x0+2),d:Math.max(4,z1-z0+2),wall:'plaster',floors:1};const v=valueOf(pseudo);const base=v.v/(costOf(pseudo)*1.45||1);const cost=c.reduce((a,o)=>a+costOf(o),0);
   const kinds=new Set(c.map(o=>o.k)).size;return Math.round(cost*1.7*base*(1+Math.min(.4,kinds*.025)))}
+
+/* ======================= 2.77：空中花園大小修正、道路鐵軌橋都能鋪上空中花園、空中旋轉溜滑梯、高處不起霧 ======================= */
+// 花園的「大小」滑桿：直接換算成真正的寬度（不然看起來的大小和實際大小不一樣，電扶梯會接到花園下面）
+{const b0=DEC.skygdn.anim.build;DEC.skygdn.anim.build=function(g,o){if(o.s&&Math.abs(o.s-1)>.001){o.w=Math.round((o.w||60)*o.s);o.d=Math.round((o.d||60)*o.s);o.s=1;GPC.clear();wksSig=''}return b0(g,o)}}
+// ---- 道路、鐵軌、橋接到空中花園：自動變成高架，一路爬上花園 ----
+for(const k of Object.keys(ROADS)){const R=ROADS[k];if(R.vg||R.sky||k.endsWith('_g'))continue;ROADS[k+'_g']=Object.assign({},R,{vg:1,base:k,br:R.br||'beam',clr:R.clr||4})}
+function gdnRoadEnds(o){const p=o.pts;if(!p||p.length<2)return [null,null];const f=q=>{let best=null;for(const g of GDNS())if(onGdn(g,q.x,q.z,-2.5)&&(!best||gdnY(g)>gdnY(best)))best=g;return best};return [f(p[0]),f(p[p.length-1])]}
+function gdnRoadLink(o){if(!o||o.t!=='road'||!o.pts)return false;const base=o.k0||(ROADS[o.k]&&ROADS[o.k].base)||o.k;const R=ROADS[base];if(!R||R.sky)return false;const [a,b]=gdnRoadEnds(o);const want=(a||b)?base+'_g':base;if(o.k!==want){o.k=want;if(want!==base)o.k0=base;else delete o.k0;BRP.delete(o.id);return true}return false}
+{const bp=brProfile;brProfile=function(o){const R=ROADS[o.k];if(!R||!R.vg)return bp(o);const pts=densePts(smoothPts(o.pts),1.5);const n=pts.length;const g=pts.map(p=>Math.max(hAt(p.x,p.z),WATER_Y));let L=0;const d=[0];for(let i=1;i<n;i++){L+=Math.hypot(pts[i].x-pts[i-1].x,pts[i].z-pts[i-1].z);d.push(L)}
+  const G=GDNS();const ya=new Array(n).fill(null);for(let i=0;i<n;i++){let t=null;for(const gd of G)if(onGdn(gd,pts[i].x,pts[i].z,-.5)){const y=gdnY(gd)+.12;if(t==null||y>t)t=y}ya[i]=t}
+  if(ya[0]==null)ya[0]=g[0]+.15;if(ya[n-1]==null)ya[n-1]=g[n-1]+.15;const y=new Array(n);let last=0;for(let i=0;i<n;i++){if(ya[i]!=null){if(i>last+1)for(let j=last+1;j<i;j++){const k=(d[j]-d[last])/((d[i]-d[last])||1);y[j]=ya[last]+(ya[i]-ya[last])*k}y[i]=ya[i];last=i}}
+  for(let i=0;i<n;i++)y[i]=Math.max(y[i],g[i]+.15);return {pts,y,d,L,top:Math.max(...y),g}}}
+{const ao=addObj;addObj=function(o){if(o&&o.t==='road')gdnRoadLink(o);return ao(o)}}
+{const pl=place;place=function(o){if(o&&o.t==='road')gdnRoadLink(o);return pl(o)}}
+// 花園改高度、改大小時，接上去的路一起重新接好
+{const pl=place;let bz=0;place=function(o){pl(o);if(bz||!o||o.k!=='skygdn')return;bz=1;try{for(const r of S.objs)if(r.t==='road'&&(ROADS[r.k]&&ROADS[r.k].vg||gdnRoadEnds(r).some(Boolean))){BRP.delete(r.id);gdnRoadLink(r);pl(r)}railSig=''}finally{bz=0}}}
+setTimeout(()=>{try{let n=0;for(const r of S.objs)if(r.t==='road'&&gdnRoadLink(r)){place(r);n++}if(n)railSig=''}catch(e){}},4500);
+// ---- 空中旋轉溜滑梯：放在空中花園旁邊，從花園一路轉圈滑到地面，越滑越快 ----
+const GSLG=new Map();
+function gslCalc(o){let best=null,bd=60;for(const gd of GDNS()){if(o.tg!=null&&gd.id!==o.tg)continue;const c=Math.cos(gd.r||0),s=Math.sin(gd.r||0);const dx=o.x-gd.x,dz=o.z-gd.z;const lx=dx*c-dz*s,lz=dx*s+dz*c;const PL=gdnPolyL(gd);
+    for(let i=0;i<PL.length;i++){const p=PL[i],q=PL[(i+1)%PL.length];const ex=q.x-p.x,ez=q.z-p.z,L2=ex*ex+ez*ez;if(L2<.01)continue;const t=clamp(((lx-p.x)*ex+(lz-p.z)*ez)/L2,.1,.9);const px=p.x+ex*t,pz=p.z+ez*t;const dd=Math.hypot(lx-px,lz-pz);if(dd<bd){let nx=ez,nz=-ex;const nl=Math.hypot(nx,nz);nx/=nl;nz/=nl;if(nx*px+nz*pz<0){nx=-nx;nz=-nz}bd=dd;best={gd,px,pz,nx,nz,c,s}}}}
+  if(!best)return null;const {gd,px,pz,nx,nz,c,s}=best;const T={x:gd.x+px*c+pz*s,z:gd.z-px*s+pz*c};const N={x:nx*c+nz*s,z:-nx*s+nz*c};const top=gdnY(gd)+.12;const R=4.2;const C={x:T.x+N.x*(R+2.4),z:T.z+N.z*(R+2.4)};const lg=gdnUnder(C.x,C.z,top-3,0);const bot=lg&&onGdn(lg,C.x,C.z,1)?gdnY(lg)+.12:Math.max(hAt(C.x,C.z),WATER_Y);
+  const H=top-bot;const turns=Math.max(1.2,H/7);const a0=Math.atan2(-N.x,-N.z);const pts=[V(T.x-N.x*1.5,top+.3,T.z-N.z*1.5),V(C.x-N.x*R,top+.2,C.z-N.z*R)];const M=Math.round(turns*40);for(let i=1;i<=M;i++){const k=i/M;const a=a0+k*turns*Math.PI*2;pts.push(V(C.x+Math.sin(a)*R,top+.2-(H-.6)*k,C.z+Math.cos(a)*R))}
+  const e=pts[pts.length-1];const ta=a0+turns*Math.PI*2;const tx=Math.cos(ta),tz=-Math.sin(ta);pts.push(V(e.x+tx*3,bot+.5,e.z+tz*3));pts.push(V(e.x+tx*6,bot+.35,e.z+tz*6));
+  return {gd:gd.id,T,N,C,top,bot,pts}}
+function gslWorld(o,E){const old=GSLG.get(o.id);if(old){OBJG.remove(old);old.traverse(m=>{if(m.isMesh&&m.geometry)m.geometry.dispose()})}GSLG.delete(o.id);if(!E)return;const W=new THREE.Group();W.userData.id=o.id;const cur=new THREE.CatmullRomCurve3(E.pts);
+  const col=[0xe84a6a,0xf8c820,0x3ab0e8,0x5ac06a,0xb85ae8][o.id%5];const tube=new THREE.Mesh(new THREE.TubeGeometry(cur,Math.min(900,E.pts.length*6),1.05,12,false),mat('',col,{roughness:.25,side:THREE.DoubleSide}));tube.castShadow=true;W.add(tube);
+  const H=E.top-E.bot;const pole=new THREE.Mesh(cyl(.7,.9,H+3,12),mat('',0xf4f4f4,{metalness:.3}));pole.position.set(E.C.x,E.bot+(H+3)/2,E.C.z);W.add(pole);const cap=new THREE.Mesh(new THREE.ConeGeometry(2.4,2.2,12),mat('',col));cap.position.set(E.C.x,E.top+4,E.C.z);W.add(cap);
+  for(let i=4;i<E.pts.length-3;i+=8){const p=E.pts[i];const arm=new THREE.Mesh(boxG(.18,.18,4.2),mat('',0xc8ccd4,{metalness:.6}));arm.position.set((p.x+E.C.x)/2,p.y-1.1,(p.z+E.C.z)/2);arm.lookAt(E.C.x,p.y-1.1,E.C.z);W.add(arm)}
+  const pf=new THREE.Mesh(boxG(3.4,.3,4),mat('wood',0xc89a6a));pf.position.set(E.T.x+E.N.x*1,E.top-.05,E.T.z+E.N.z*1);pf.rotation.y=Math.atan2(E.N.x,E.N.z);W.add(pf);
+  const ar=new THREE.Mesh(new THREE.ConeGeometry(.5,1,4),new THREE.MeshBasicMaterial({color:0x3ad86a}));ar.rotation.x=Math.PI;ar.position.set(E.T.x-E.N.x*1.5,E.top+2.4,E.T.z-E.N.z*1.5);W.add(ar);W.userData.ar=ar;W.userData.cur=cur;
+  OBJG.add(W);GSLG.set(o.id,W)}
+DEC.gslide={n:'🌀 空中旋轉溜滑梯（放在空中花園旁邊，從花園滑下來）',em:'🌀',p:25000,cat:'fun',ride:1,inc:120,rad:0,parts:DB(B=>{}),
+  anim:{build(g,o){const E=gslCalc(o);o.gx=E||null;if(E){o.tg=E.gd;o.x=E.C.x;o.z=E.C.z;o.r=0;o.rx=0;o.rz=0;o.s=1;o.oy=0}else{const m=new THREE.Mesh(cyl(.5,.6,3,10),mat('',0xe84a6a));m.position.y=1.5;g.add(m)}gslWorld(o,E);reg(g,o)},
+   tick(g,t,dt,o){const W=GSLG.get(o.id);if(W&&W.userData.ar)W.userData.ar.position.y+=Math.sin(t*4)*.01}}};
+{const ro=removeObj;removeObj=function(o){if(o&&o.k==='gslide')gslWorld(o,null);return ro.apply(this,arguments)}}
+{const pl=place;let bz=0;place=function(o){pl(o);if(bz||!o||o.k!=='skygdn')return;bz=1;try{for(const q of S.objs)if(q.t==='dec'&&q.k==='gslide')pl(q)}finally{bz=0}}}
+let GSL=null,gslT=0;
+function gslStart(o){const W=GSLG.get(o.id);if(!W||!o.gx)return;const cur=W.userData.cur;GSL={o,cur,L:cur.getLength(),s:0,v:3,t:0};FALLV=0;SFX.click();toast('🌀 溜下去囉～越來越快！',1600)}
+function gslTick(dt){const b=$('#gslB');if(GSL){const G=GSL,u=ME.userData;G.t+=dt;G.v=Math.min(34,G.v+dt*(4+G.v*.35));G.s+=G.v*dt;const q=Math.min(1,G.s/G.L);const p=G.cur.getPointAt(q),p2=G.cur.getPointAt(Math.min(1,q+.003));ME.position.set(p.x,p.y+1.05,p.z);ME.rotation.order='YXZ';ME.rotation.y=Math.atan2(p2.x-p.x,p2.z-p.z);ME.rotation.x=-.7;ME.rotation.z=Math.sin(G.t*3)*.15;u.legs.forEach(l=>l.rotation.x=-1.4);u.arms.forEach(a=>a.rotation.x=-2.9);
+    CAM.tx+=(p.x-CAM.tx)*Math.min(1,dt*6);CAM.tz+=(p.z-CAM.tz)*Math.min(1,dt*6);CAMY=p.y;CAM.dist+=(14-CAM.dist)*Math.min(1,dt*2);if(b)b.style.display='none';
+    if(q>=1){GSL=null;CAMY=null;ME.rotation.x=0;ME.rotation.z=0;u.legs.forEach(l=>l.rotation.x=0);u.arms.forEach(a=>a.rotation.x=0);const e=G.cur.getPointAt(1);ME.position.set(e.x,meGroundY(e.x,e.z),e.z);S.mePos={x:e.x,z:e.z};toast(`🎉 好刺激！最快時速 ${Math.round(G.v*3.6)} 公里`,2200)}return}
+  gslT-=dt;if(gslT>0)return;gslT=.15;let bb=b;if(!bb){bb=document.createElement('button');bb.id='gslB';bb.className='hb o';bb.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(46% + env(safe-area-inset-bottom));z-index:40;font-size:19px;padding:12px 22px;font-weight:bold;display:none;border-radius:24px;box-shadow:0 0 0 4px #fff,0 4px 14px #0006';document.body.appendChild(bb);bb.onclick=()=>{if(bb._o)gslStart(bb._o)}}
+  if(!ME||INT||CLM||BNC||SLD||(typeof RIDE!=='undefined'&&RIDE)){bb.style.display='none';return}let fo=null;for(const o of S.objs){if(o.t!=='dec'||o.k!=='gslide'||!o.gx)continue;const E=o.gx;const ex=E.T.x-E.N.x*1.5,ez=E.T.z-E.N.z*1.5;if(Math.hypot(ME.position.x-ex,ME.position.z-ez)<5&&Math.abs(ME.position.y-E.top)<1.8){fo=o;break}}
+  bb._o=fo;bb.style.display=fo&&!$('#modal').classList.contains('on')?'block':'none';if(fo)bb.textContent='🌀 溜空中旋轉溜滑梯！'}
+{const mt=meTick;meTick=function(dt){if(GSL)return;return mt(dt)}}
+{const h0=meHit;meHit=function(x,z){if(GSL)return false;return h0(x,z)}}
+{const b2=bal2Tick;bal2Tick=function(dt){b2(dt);try{gslTick(dt)}catch(e){console.warn(e)}}}
+// 花園選單：加旋轉溜滑梯
+function gdnAddSlide(gd){const PL=gdnPolyL(gd);const n=S.objs.filter(q=>q.k==='gslide'&&q.tg===gd.id).length;const p=PL[Math.floor(((n*.53+.25)%1)*PL.length)];const L=Math.hypot(p.x,p.z)||1;const c=Math.cos(gd.r||0),s=Math.sin(gd.r||0);const lx=p.x+p.x/L*7,lz=p.z+p.z/L*7;
+  if(S.mode!=='free'&&!spend(DEC.gslide.p,'空中旋轉溜滑梯'))return;GHIT=null;const o={t:'dec',k:'gslide',x:gd.x+lx*c+lz*s,z:gd.z-lx*s+lz*c,r:0,tg:gd.id};addObj(o);place(o);dirty();SFX.build();toast('🌀 空中旋轉溜滑梯蓋好了，走到花園邊的入口就可以溜',2400)}
+{const ee=extraEdit;extraEdit=function(){ee.apply(this,arguments);const o=SEL&&byId(SEL);const e=$('#edit');if(!o||!e||o.k!=='skygdn'||e.querySelector('#gdnSl'))return;const at=e.querySelector('#gdnEsc');if(!at)return;const d=document.createElement('div');d.id='gdnSl';d.innerHTML=`<div class="lab">🌀 從花園滑下去</div><button class="hb o" style="width:100%">🌀 加一座空中旋轉溜滑梯</button><div style="font-size:12px;color:#7a6a4a">鋪路、鋪鐵軌、蓋橋時，把一端拉到花園上面，就會自動變成高架接上花園；花園邊可以蓋「🚉 空中車站」讓火車停靠</div>`;at.after(d);d.querySelector('button').onclick=()=>gdnAddSlide(o)}}
+// ---- 鏡頭在高處時，霧氣跟著往遠處推，不會一升高就霧茫茫 ----
+{const r0=renderer.render.bind(renderer);const F={mn:-1,mf:-1,bn:0,bf:0};renderer.render=function(a,b){if(scene.fog&&camera){const f=scene.fog;if(f.near!==F.mn||f.far!==F.mf){F.bn=f.near;F.bf=f.far}const gy=Math.max(hAt(camera.position.x,camera.position.z),WATER_Y);const h=Math.max(0,camera.position.y-gy-25);const ex=Math.min(1500,h*1.6);f.near=F.bn+ex;f.far=F.bf+ex*1.3;F.mn=f.near;F.mf=f.far;if(camera.far<f.far+40){camera.far=f.far+40;camera.updateProjectionMatrix()}}return r0(a,b)}}
+
 
 </script></body></html>
